@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export interface Props {
+  title: string;
+  description?: string;
+  otherLangHref?: string;
+  otherLangLabel?: string;
+}
+
+const { title, description, otherLangHref, otherLangLabel } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="section section--tight">
+    <div class="container">
+      <div class="legal-hero">
+        <a href="/" class="legal-hero__back">← Back</a>
+        {otherLangHref && otherLangLabel && (
+          <a href={otherLangHref} class="legal-hero__lang">
+            {otherLangLabel} →
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="padding-top: 0;">
+    <div class="container">
+      <article class="legal-prose">
+        <slot />
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+  .legal-hero__back,
+  .legal-hero__lang {
+    color: var(--text-dim);
+    transition: color 0.15s ease;
+    letter-spacing: 0.02em;
+  }
+  .legal-hero__back:hover,
+  .legal-hero__lang:hover {
+    color: var(--text);
+  }
+</style>

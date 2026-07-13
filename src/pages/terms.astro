@@ -1,0 +1,17 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('legal', 'terms-of-use-en');
+if (!entry) throw new Error('Missing legal/terms-of-use-en.md');
+const { Content } = await entry.render();
+---
+
+<LegalPage
+  title="Terms of Use · Next Technology Gate"
+  description="Terms that govern your use of NEXT TECHNOLOGY GATE LTD's products and services."
+  otherLangHref="/tr/terms"
+  otherLangLabel="Türkçe"
+>
+  <Content />
+</LegalPage>

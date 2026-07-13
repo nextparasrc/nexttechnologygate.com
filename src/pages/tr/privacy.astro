@@ -1,0 +1,17 @@
+---
+import LegalPage from '../../components/LegalPage.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('legal', 'privacy-policy-tr');
+if (!entry) throw new Error('Missing legal/privacy-policy-tr.md');
+const { Content } = await entry.render();
+---
+
+<LegalPage
+  title="Gizlilik Politikası · Next Technology Gate"
+  description="NEXT TECHNOLOGY GATE LTD verilerinizi nasıl toplar, kullanır ve korur."
+  otherLangHref="/privacy"
+  otherLangLabel="English"
+>
+  <Content />
+</LegalPage>

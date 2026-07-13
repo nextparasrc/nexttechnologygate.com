@@ -1,0 +1,1174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroPhone3D from '../components/HeroPhone3D.astro';
+
+// SoftwareApplication schema — signals to Google (and any AI
+// crawler) that this page describes an actual app: what it is, who
+// makes it, what it costs, and where it can be found. Google uses
+// these fields to render App Install cards + rich results.
+const softwareApplicationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'NextLife AI',
+  description:
+    'A private, anonymous mobile companion for people working through gambling and betting-related habits. Turkish and English at launch.',
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'iOS, Android',
+  inLanguage: ['tr', 'en'],
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'GBP',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'NEXT TECHNOLOGY GATE LTD',
+    url: 'https://nexttechnologygate.com',
+  },
+  countriesSupported: ['TR', 'GB'],
+};
+
+const slides = [
+  {
+    num: '01',
+    label: 'Understand',
+    title: 'A structured self-assessment.',
+    body:
+      'Twelve questions that place where you are — not a diagnosis, but a starting point for a plan the app builds around you. Answer once. Retake whenever things change.',
+    bullets: [
+      'Three-tier classification — low · medium · high',
+      'Answers never leave your anonymous account',
+      'Re-assessment cadence adapts to your progress',
+    ],
+    image: '/images/nextlife/assessment.jpg',
+    alt:
+      'Onboarding risk assessment — question flow with frequency and chasing-losses questions',
+    ready: true,
+  },
+  {
+    num: '02',
+    label: 'Reflect',
+    title: 'An AI companion that listens first.',
+    body:
+      "Talk it through in your own words. Powered by Google Cloud's Vertex AI, wrapped in a safety layer we wrote ourselves — trained on your risk tier and progress, but not on anything that identifies you.",
+    bullets: [
+      'Turkish and English at launch',
+      '30 messages per day — generous but bounded',
+      'Report unsafe replies without losing the thread',
+    ],
+    image: '/images/nextlife/chat.jpg',
+    alt: 'NextLife AI chat empty state — mood quick-picks, AI tip, and message input',
+    ready: true,
+  },
+  {
+    num: '03',
+    label: 'Act',
+    title: 'A plan broken down into small, honest steps.',
+    body:
+      "A library of 22 recovery rules — from cutting off gambling accounts to lining up a support person for hard days. Each rule is a decision, unpacked: why it matters, how to actually do it, and what changes on the other side of it.",
+    bullets: [
+      'Rules grouped into five recovery stages, tier-adapted to your risk level',
+      'Every step is optional — nothing blocks you if you skip one',
+      'AI companion tracks which steps you have finished and adapts accordingly',
+    ],
+    image: '/images/nextlife/task.jpg',
+    alt:
+      "A rule detail screen — the 'change phone and email' rule with description, three 'why it matters' cards, and a numbered 'how to do it' checklist",
+    ready: true,
+  },
+  {
+    num: '04',
+    label: 'See',
+    title: 'Progress that reflects the whole picture.',
+    body:
+      'Clean streaks, milestone unlocks, urge patterns over 30-day windows, and a recovery score that weighs tasks, crisis management, check-ins, and streaks together.',
+    bullets: [
+      'Streaks at 7, 14, 30, 60, 90 days',
+      'Recovery score across four dimensions',
+      'A setback resets the streak — never your stage',
+    ],
+    image: '/images/nextlife/progress.jpg',
+    alt:
+      'Progress screen with 32-day clean streak, longest 47 days, recovery percentage, a 30-day urge chart, and achievement badges',
+    ready: true,
+  },
+  {
+    num: '05',
+    label: 'Safety',
+    title: 'Support in hard moments.',
+    body:
+      'When the app detects a potential crisis moment — or when you open Crisis Mode yourself — it surfaces local helpline numbers as a pinned card. It is a signposting resource, not a crisis service.',
+    bullets: [
+      'YEDAM 115 and Alo 191 surfaced through the crisis card',
+      'Never quoted inline by the AI, per our safe-messaging policy',
+      'Full-screen Crisis Mode reachable from anywhere in the app',
+    ],
+    image: '/images/nextlife/crisis.jpg',
+    alt:
+      'NextLife AI Crisis Mode surface — breathing exercise, trusted-contact call, AI emergency chat, and distraction options',
+    ready: true,
+  },
+];
+---
+
+<BaseLayout
+  title="NextLife AI · Next Technology Gate"
+  description="NextLife AI is a companion for people working through gambling and betting-related habits. Anonymous by default. Coming to iOS and Android."
+  active="nextlife"
+  jsonLd={[softwareApplicationSchema]}
+>
+  <!-- HERO — split, product-forward -->
+  <section class="hero">
+    <div class="container container--wide hero__inner">
+      <div class="hero__copy">
+        <div class="hero__brand">
+          <img
+            src="/images/logo/nextlife-ai-icon.jpg"
+            alt="NextLife AI app icon"
+            class="hero__brand-mark"
+            width="72"
+            height="72"
+            loading="eager"
+          />
+          <div class="tag">
+            <span class="tag__dot"></span>
+            Coming to iOS and Android
+          </div>
+        </div>
+        <h1 class="hero__title">
+          Understand what
+          <span class="serif" style="font-style: italic;">pulls</span>
+          you back.
+        </h1>
+        <p class="hero__lede">
+          NextLife AI is a private companion for people working through
+          gambling and betting habits. Anonymous. Non-judgmental. Built to
+          reflect your patterns back to you — not to tell you what to do.
+        </p>
+        <div class="hero__ctas">
+          <a href="#early-access" class="cta cta--primary">
+            Get notified at launch
+            <span class="cta__arrow">→</span>
+          </a>
+          <a href="#tour" class="cta cta--ghost">
+            See how it works
+          </a>
+        </div>
+        <div class="hero__meta">
+          <div>
+            <div class="hero__meta-label">Launch markets</div>
+            <div class="hero__meta-value">Turkey · UK</div>
+          </div>
+          <div>
+            <div class="hero__meta-label">Languages</div>
+            <div class="hero__meta-value">Türkçe · English</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <HeroPhone3D
+          texture="/images/nextlife/dashboard.jpg"
+          alt="NextLife AI home surface — daily check-in, streak counter, recovery progress, and daily tasks"
+        />
+        <div class="hero__glow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETHOS STRIP -->
+  <section class="section section--tight ethos">
+    <div class="container">
+      <div class="ethos__text serif">
+        NextLife AI does not scold, prescribe, or promise.
+        It reflects the person you already are back to you — quietly, and only to you.
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT TOUR — carousel -->
+  <section class="section" id="tour">
+    <div class="container container--wide">
+      <div class="section-lead">
+        <div class="meta">Product Tour</div>
+        <h2 class="section-lead__title">Five surfaces. One companion.</h2>
+        <p class="section-lead__body">
+          Every part of NextLife AI is built around the same principle — give
+          you a clearer view of yourself without ever taking the wheel.
+        </p>
+      </div>
+
+      <div class="tour" data-carousel>
+        <div class="tour__track" data-carousel-track>
+          {slides.map((s, i) => (
+            <article class="tour__slide" data-index={i}>
+              <div class="tour__visual">
+                {s.ready ? (
+                  <HeroPhone3D texture={s.image} alt={s.alt} />
+                ) : (
+                  <div class="phone phone--placeholder" aria-label={s.alt}>
+                    <div class="phone__pending">
+                      <div class="phone__pending-glow"></div>
+                      <div class="phone__pending-caption">
+                        Screenshot<br />
+                        <span class="serif" style="font-style: italic;">at launch</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div class="tour__glow"></div>
+              </div>
+              <div class="tour__copy">
+                <div class="tour__num serif">
+                  {s.num} <span class="dim">·</span> {s.label}
+                </div>
+                <h3 class="tour__title">{s.title}</h3>
+                <p class="tour__body">{s.body}</p>
+                <ul class="tour__list">
+                  {s.bullets.map((b) => <li>{b}</li>)}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="tour__nav">
+          <button class="tour__arrow" data-carousel-prev aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+              <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+            </svg>
+          </button>
+          <div class="tour__dots" data-carousel-dots>
+            {slides.map((_, i) => (
+              <button class="tour__dot" data-carousel-goto={i} aria-label={`Slide ${i + 1}`}></button>
+            ))}
+          </div>
+          <button class="tour__arrow" data-carousel-next aria-label="Next slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIG CTA — Launch -->
+  <section class="section launch" id="early-access">
+    <div class="container container--wide launch__inner">
+      <h2 class="launch__title">
+        Launching soon on
+        <span class="serif" style="font-style: italic;">iOS</span>
+        and
+        <span class="serif" style="font-style: italic;">Android</span>.
+      </h2>
+      <p class="launch__body">
+        Register your interest and we will let you know the moment NextLife AI
+        is available. No account required to register — we do not even ask
+        your name.
+      </p>
+
+      <div class="launch__ctas">
+        <a href="/contact?topic=feedback#contactForm" class="cta cta--primary cta--large">
+          Register interest
+          <span class="cta__arrow">→</span>
+        </a>
+      </div>
+
+      <div class="stores">
+        <a
+          href="/contact?topic=feedback#contactForm"
+          class="store-badge"
+          aria-label="Coming soon on the App Store"
+        >
+          <svg class="store-badge__icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          <span class="store-badge__text">
+            <span class="store-badge__small">Coming soon on the</span>
+            <span class="store-badge__large">App Store</span>
+          </span>
+        </a>
+
+        <a
+          href="/contact?topic=feedback#contactForm"
+          class="store-badge"
+          aria-label="Coming soon on Google Play"
+        >
+          <svg class="store-badge__icon" viewBox="0 0 42 46" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="playGreen" x1="0%" y1="0%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="#00E676"/>
+                <stop offset="100%" stop-color="#00B8D4"/>
+              </linearGradient>
+              <linearGradient id="playRed" x1="0%" y1="100%" x2="100%" y2="50%">
+                <stop offset="0%" stop-color="#FFCE00"/>
+                <stop offset="100%" stop-color="#F71E4C"/>
+              </linearGradient>
+              <linearGradient id="playFront" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#F71E4C"/>
+                <stop offset="100%" stop-color="#EA1F76"/>
+              </linearGradient>
+            </defs>
+            <path d="M1 1 L1 45 L23 23 Z" fill="url(#playGreen)"/>
+            <path d="M1 45 L23 23 L38 30 Z" fill="url(#playRed)"/>
+            <path d="M1 1 L23 23 L38 16 Z" fill="#00C6FF"/>
+            <path d="M23 23 L38 16 L41 23 L38 30 Z" fill="url(#playFront)"/>
+          </svg>
+          <span class="store-badge__text">
+            <span class="store-badge__small">Coming soon on</span>
+            <span class="store-badge__large">Google Play</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="launch__meta">
+        <div>
+          <div class="launch__meta-value">iOS 15+</div>
+          <div class="launch__meta-label">Platform</div>
+        </div>
+        <div>
+          <div class="launch__meta-value">Android 8+</div>
+          <div class="launch__meta-label">Platform</div>
+        </div>
+        <div>
+          <div class="launch__meta-value">Türkçe · EN</div>
+          <div class="launch__meta-label">Launch languages</div>
+        </div>
+        <div>
+          <div class="launch__meta-value">TR · UK</div>
+          <div class="launch__meta-label">Launch markets</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIET DISCLAIMER -->
+  <section class="section section--tight">
+    <div class="container container--wide">
+      <div class="disclaimer prose">
+        <div class="meta">A Note on Scope</div>
+        <p>
+          NextLife AI is not a medical device. It does not provide diagnosis,
+          treatment, or crisis intervention. If you or someone you know is
+          in crisis, please contact a helpline directly —
+          <strong>YEDAM on 115</strong> or <strong>Alo 191</strong> in Turkey;
+          999 for emergencies or the Samaritans on 116 123 in the United Kingdom.
+          For questions about how NextLife AI processes your data, see the
+          <a href="/privacy" class="link">Privacy Policy</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* -------------------------------------------------------------- */
+  /* HERO */
+  /* -------------------------------------------------------------- */
+
+  .hero {
+    position: relative;
+    padding-block: clamp(48px, 8vw, 96px);
+    overflow: hidden;
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 64px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 960px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+  }
+
+  .hero__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .hero__brand-mark {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
+    background: #000;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  @media (max-width: 480px) {
+    .hero__brand-mark {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+    }
+  }
+
+  .hero__title {
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin: 24px 0 28px;
+    max-width: 12ch;
+    font-weight: 500;
+    font-family: var(--serif);
+  }
+
+  .hero__lede {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-mute);
+    max-width: 46ch;
+    margin-bottom: 40px;
+  }
+
+  .hero__ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+  }
+
+  .hero__meta {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    max-width: 420px;
+  }
+
+  @media (max-width: 480px) {
+    .hero__meta {
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+  }
+
+  .hero__meta-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .hero__meta-value {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .hero__visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 480px;
+  }
+
+  .hero__glow {
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(139, 167, 214, 0.22) 0%, transparent 65%);
+    filter: blur(60px);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .phone {
+    position: relative;
+    z-index: 1;
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule-strong);
+    border-radius: 32px;
+    padding: 10px;
+    box-shadow:
+      0 40px 80px rgba(0, 0, 0, 0.55),
+      0 12px 32px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(232, 230, 225, 0.02) inset;
+    width: 300px;
+    max-width: 100%;
+  }
+
+  .phone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 22px;
+  }
+
+  .phone--floating {
+    transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
+    transition: transform 0.5s ease;
+  }
+
+  .phone--floating:hover {
+    transform: perspective(1200px) rotateY(-2deg) rotateX(1deg);
+  }
+
+  @media (max-width: 960px) {
+    .hero__visual {
+      min-height: 0;
+      padding-top: 20px;
+    }
+    .phone--floating {
+      transform: none;
+    }
+    .phone--floating:hover {
+      transform: none;
+    }
+  }
+
+  /* -------------------------------------------------------------- */
+  /* TAGS + CTA BUTTONS */
+  /* -------------------------------------------------------------- */
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 8px 14px 8px 12px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(139, 167, 214, 0.28);
+    border-radius: 999px;
+  }
+
+  .tag__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(139, 167, 214, 0.2);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  .tag__dot--large {
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 5px rgba(139, 167, 214, 0.22);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease,
+      color 0.18s ease;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    white-space: nowrap;
+  }
+
+  .cta--primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .cta--primary:hover {
+    background: transparent;
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .cta--ghost {
+    background: transparent;
+    color: var(--text-mute);
+    border-color: var(--rule-strong);
+  }
+
+  .cta--ghost:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .cta--large {
+    padding: 18px 32px;
+    font-size: 15px;
+  }
+
+  .cta__arrow {
+    font-size: 16px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .cta:hover .cta__arrow {
+    transform: translateX(4px);
+  }
+
+  /* -------------------------------------------------------------- */
+  /* ETHOS STRIP */
+  /* -------------------------------------------------------------- */
+
+  .ethos {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg-elevated);
+  }
+
+  .ethos__text {
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.4;
+    color: var(--text);
+    max-width: 780px;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* -------------------------------------------------------------- */
+  /* SECTION LEAD */
+  /* -------------------------------------------------------------- */
+
+  .section-lead {
+    max-width: 780px;
+    margin-bottom: 64px;
+  }
+
+  .section-lead__title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 4.4vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 20px 0 20px;
+    font-weight: 500;
+  }
+
+  .section-lead__body {
+    font-size: 17.5px;
+    line-height: 1.6;
+    color: var(--text-mute);
+    max-width: 60ch;
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* -------------------------------------------------------------- */
+  /* PRODUCT TOUR CAROUSEL */
+  /* -------------------------------------------------------------- */
+
+  .tour {
+    position: relative;
+  }
+
+  .tour__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 0;
+  }
+
+  .tour__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tour__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    padding: 24px 4px;
+  }
+
+  @media (max-width: 900px) {
+    .tour__slide {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+
+  .tour__visual {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-height: 480px;
+  }
+
+  @media (max-width: 900px) {
+    .tour__visual {
+      min-height: 0;
+      order: 2;
+    }
+    .tour__copy {
+      order: 1;
+    }
+  }
+
+  .tour__glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(139, 167, 214, 0.16) 0%, transparent 65%);
+    filter: blur(50px);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .tour__visual .phone,
+  .tour__visual .phone3d {
+    z-index: 1;
+  }
+
+  .tour__num {
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .tour__num .dim {
+    color: var(--text-dim);
+    margin-inline: 6px;
+  }
+
+  .tour__title {
+    font-family: var(--serif);
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin-bottom: 20px;
+    font-weight: 500;
+    max-width: 16ch;
+  }
+
+  .tour__body {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--text-mute);
+    margin-bottom: 24px;
+    max-width: 44ch;
+  }
+
+  .tour__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .tour__list li {
+    position: relative;
+    padding: 14px 0 14px 24px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-mute);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tour__list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    color: var(--accent);
+    font-family: var(--serif);
+  }
+
+  /* Carousel nav */
+  .tour__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .tour__arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    color: var(--text-mute);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+
+  .tour__arrow:hover {
+    color: var(--text);
+    border-color: var(--text);
+    background: rgba(232, 230, 225, 0.04);
+  }
+
+  .tour__arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .tour__dots {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .tour__dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--rule-strong);
+    border: none;
+    cursor: pointer;
+    transition:
+      width 0.25s ease,
+      background 0.15s ease;
+  }
+
+  .tour__dot.is-active {
+    background: var(--accent);
+    width: 28px;
+    border-radius: 4px;
+  }
+
+  /* -------------------------------------------------------------- */
+  /* LAUNCH / CTA SECTION */
+  /* -------------------------------------------------------------- */
+
+  .launch {
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding-block: clamp(80px, 10vw, 128px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .launch::before {
+    content: '';
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(139, 167, 214, 0.1) 0%, transparent 70%);
+    filter: blur(80px);
+    pointer-events: none;
+  }
+
+  .launch__inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .launch__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(139, 167, 214, 0.28);
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+
+  .launch__title {
+    font-family: var(--serif);
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin-bottom: 24px;
+    font-weight: 500;
+    max-width: 18ch;
+    margin-inline: auto;
+  }
+
+  .launch__body {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--text-mute);
+    max-width: 52ch;
+    margin: 0 auto 40px;
+  }
+
+  .launch__ctas {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  /* Store badges */
+  .stores {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 64px;
+  }
+
+  .store-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: #fff;
+    min-width: 200px;
+    transition:
+      border-color 0.15s ease,
+      transform 0.2s ease,
+      background 0.15s ease;
+    text-decoration: none;
+  }
+
+  .store-badge:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: #0a0a0a;
+    transform: translateY(-2px);
+  }
+
+  .store-badge__icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .store-badge__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .store-badge__small {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #fff;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  .store-badge__large {
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .launch__meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    max-width: 720px;
+    margin-inline: auto;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (max-width: 720px) {
+    .launch__meta {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  .launch__meta-value {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .launch__meta-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* -------------------------------------------------------------- */
+  /* DISCLAIMER */
+  /* -------------------------------------------------------------- */
+
+  .disclaimer {
+    max-width: 720px;
+  }
+
+  .disclaimer p {
+    font-size: 15px;
+    color: var(--text-mute);
+    margin-top: 16px;
+  }
+
+  .link {
+    color: var(--accent);
+    border-bottom: 1px solid rgba(139, 167, 214, 0.35);
+    transition: border-color 0.15s ease;
+  }
+
+  .link:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .dim {
+    color: var(--text-dim);
+  }
+</style>
+
+<script>
+  // Carousel — CSS scroll-snap for the track (native swipe on mobile,
+  // smooth-scroll on desktop). JS wires the prev/next arrows, the dot
+  // indicators, and a soft auto-advance that pauses on user interaction.
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousel = document.querySelector<HTMLElement>('[data-carousel]');
+    if (!carousel) return;
+
+    const track = carousel.querySelector<HTMLElement>('[data-carousel-track]');
+    const dots = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-goto]'),
+    );
+    const prev = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+
+    if (!track || !dots.length) return;
+
+    const slideCount = dots.length;
+    let userInteracted = false;
+    let autoTimer: ReturnType<typeof setInterval> | null = null;
+
+    const slideWidth = () => track.clientWidth;
+    const currentIndex = () => Math.round(track.scrollLeft / slideWidth());
+    const goTo = (index: number) => {
+      const clamped = Math.max(0, Math.min(slideCount - 1, index));
+      track.scrollTo({ left: clamped * slideWidth(), behavior: 'smooth' });
+    };
+
+    const updateDots = () => {
+      const idx = currentIndex();
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === idx));
+    };
+
+    // Prev/next arrows
+    prev?.addEventListener('click', () => {
+      userInteracted = true;
+      const idx = currentIndex();
+      goTo(idx === 0 ? slideCount - 1 : idx - 1);
+    });
+    next?.addEventListener('click', () => {
+      userInteracted = true;
+      const idx = currentIndex();
+      goTo(idx === slideCount - 1 ? 0 : idx + 1);
+    });
+
+    // Dot indicators
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        userInteracted = true;
+        goTo(i);
+      });
+    });
+
+    // Sync dots when the user scrolls / swipes
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+    track.addEventListener('scroll', () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(updateDots, 60);
+    });
+
+    // Also mark as interacted when the user directly swipes/scrolls
+    track.addEventListener('pointerdown', () => (userInteracted = true));
+
+    // Handle resize — the CSS scroll position stays in pixels but the
+    // slide width can change, so snap back to the current slide.
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const idx = currentIndex();
+        track.scrollTo({ left: idx * slideWidth(), behavior: 'auto' });
+      }, 120);
+    });
+
+    // Soft auto-advance every 7s until the user interacts.
+    autoTimer = setInterval(() => {
+      if (userInteracted) {
+        if (autoTimer) clearInterval(autoTimer);
+        autoTimer = null;
+        return;
+      }
+      const idx = currentIndex();
+      goTo(idx === slideCount - 1 ? 0 : idx + 1);
+    }, 7000);
+
+    updateDots();
+  });
+</script>

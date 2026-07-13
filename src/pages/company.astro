@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Company · Next Technology Gate"
+  description="Statutory information for NEXT TECHNOLOGY GATE LTD, Company No. 17069158, registered in England and Wales."
+  active="company"
+>
+  <section class="section">
+    <div class="container">
+      <div class="hero">
+        <div class="meta">Company Record</div>
+        <h1 class="hero__title">
+          Statutory information.
+        </h1>
+        <p class="hero__lede prose">
+          Everything on this page is available on the public Companies House
+          register. For documents in a specific format required by a
+          compliance or vendor-onboarding process, please
+          <a href="/contact" class="link">get in touch</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="record">
+        <div class="record__row">
+          <div class="record__label">Legal name</div>
+          <div class="record__value">NEXT TECHNOLOGY GATE LTD</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Company number</div>
+          <div class="record__value mono">17069158</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Company type</div>
+          <div class="record__value">Private Limited Company</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Registered in</div>
+          <div class="record__value">England and Wales</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Registered office</div>
+          <div class="record__value">
+            4th Floor, Silverstream House<br />
+            45 Fitzroy Street<br />
+            London W1T 6EB<br />
+            United Kingdom
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Director</div>
+          <div class="record__value">Burak Acet</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">General enquiries</div>
+          <div class="record__value">
+            <a href="mailto:contact@nexttechnologygate.com">
+              contact@nexttechnologygate.com
+            </a>
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Data & privacy requests</div>
+          <div class="record__value">
+            <a href="mailto:privacy@nexttechnologygate.com">
+              privacy@nexttechnologygate.com
+            </a>
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Public register</div>
+          <div class="record__value">
+            <a
+              href="https://find-and-update.company-information.service.gov.uk/company/17069158"
+              rel="noopener noreferrer"
+              target="_blank"
+            >Companies House ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 780px;
+    padding-block: clamp(24px, 6vw, 80px);
+  }
+  .hero__title {
+    margin-bottom: 32px;
+  }
+  .hero__lede {
+    max-width: 620px;
+  }
+</style>

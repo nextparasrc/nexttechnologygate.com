@@ -1,0 +1,419 @@
+---
+/**
+ * A three.js-rendered phone frame with the product screenshot mapped
+ * as the screen texture. Reads the site's aesthetic:
+ *   - No neon rim glow, no coloured lights, no shiny chrome
+ *   - Dark near-black bezel matching the canvas colour, so the phone
+ *     reads as a natural extension of the site rather than a
+ *     product-launch showcase
+ *   - Slow floating drift on the Y-axis + a very light subtle idle
+ *     rotation; mouse-follow layered on top so the phone gently
+ *     tracks the cursor by ~±10°
+ *   - Static <img> is always in the DOM behind the canvas. If WebGL
+ *     is unavailable, prefers-reduced-motion is set, or the JS fails
+ *     to load, the fallback stays visible and the page still shows a
+ *     real product screenshot
+ */
+export interface Props {
+  texture: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+const {
+  texture,
+  alt,
+  width = 900,
+  height = 1949,
+} = Astro.props;
+---
+
+<div
+  class="phone3d"
+  data-phone3d
+  data-phone3d-texture={texture}
+  aria-label={alt}
+>
+  <img
+    src={texture}
+    alt={alt}
+    class="phone3d__fallback"
+    width={width}
+    height={height}
+    loading="eager"
+    data-phone3d-fallback
+  />
+  <canvas class="phone3d__canvas" data-phone3d-canvas></canvas>
+</div>
+
+<style>
+  .phone3d {
+    position: relative;
+    display: block;
+    /* Fluid size — scales smoothly between viewports rather than
+       snapping at breakpoints. Min ~200 px so the screen text stays
+       readable on the smallest phones; max ~320 px so it doesn't
+       dominate wide desktop hero layouts. The container size is what
+       the layout above (grid / place-items) reserves; the fallback
+       img + canvas fill 100% × 100% of it. */
+    width: clamp(280px, 34vw, 420px);
+    aspect-ratio: 300 / 620;
+    max-width: 100%;
+    z-index: 1;
+  }
+
+  .phone3d__fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 22px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule-strong);
+    padding: 10px;
+    box-shadow:
+      0 40px 80px rgba(0, 0, 0, 0.55),
+      0 12px 32px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.4s ease;
+  }
+
+  .phone3d__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: auto;
+  }
+
+  .phone3d.is-live .phone3d__fallback {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .phone3d.is-live .phone3d__canvas {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+
+  // Only run on browsers that can actually paint the scene.
+  const supportsWebGL = (() => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(
+        window.WebGLRenderingContext &&
+        (c.getContext('webgl2') || c.getContext('webgl'))
+      );
+    } catch {
+      return false;
+    }
+  })();
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!supportsWebGL || reducedMotion) return;
+    const containers = document.querySelectorAll<HTMLElement>('[data-phone3d]');
+    if (!containers.length) return;
+
+    // Lazy-init: don't spin up a WebGL context and render loop until
+    // the container is (nearly) in view. Multiple phones on the same
+    // page — like the hero + carousel slides — would otherwise all
+    // fight for the GPU on first paint and blow the browser's WebGL
+    // context budget (~16 per document on most browsers).
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const el = entry.target as HTMLElement;
+          io.unobserve(el);
+          bootPhone(el);
+        }
+      },
+      { rootMargin: '200px' },
+    );
+
+    containers.forEach((c) => io.observe(c));
+  });
+
+  function bootPhone(container: HTMLElement) {
+    const canvas = container.querySelector<HTMLCanvasElement>(
+      '[data-phone3d-canvas]',
+    );
+    const textureUrl = container.dataset.phone3dTexture;
+    if (!canvas || !textureUrl) return;
+
+    // --- Renderer / camera / scene ---------------------------------
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 0, 8);
+
+    // --- Lighting (very restrained — no coloured lights) -----------
+    // A soft cool ambient + a directional key light gives the bezel
+    // subtle depth without introducing coloured highlights that
+    // would fight the editorial palette.
+    scene.add(new THREE.AmbientLight(0xf6faff, 0.35));
+
+    const key = new THREE.DirectionalLight(0xffffff, 0.9);
+    key.position.set(4, 6, 5);
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0x8ba7d6, 0.28);
+    fill.position.set(-5, -2, 3);
+    scene.add(fill);
+
+    // --- Phone group ------------------------------------------------
+    const phone = new THREE.Group();
+    scene.add(phone);
+
+    // Body dimensions match ~19.5:9 phone aspect.
+    const bodyW = 1.7;
+    const bodyH = 3.55;
+    const bodyD = 0.14;
+    const bevelThickness = 0.02;
+    const bevelSize = 0.02;
+    const cornerRadius = 0.22;
+
+    // Rounded-rectangle prism for the bezel. ExtrudeGeometry adds
+    // `bevelThickness` beyond `depth` on each end, so the full Z
+    // extent of the geometry is (depth + 2 × bevelThickness). Keep
+    // that number in mind for the screen z-offset below.
+    const bodyShape = makeRoundedRectShape(bodyW, bodyH, cornerRadius);
+    const bodyGeometry = new THREE.ExtrudeGeometry(bodyShape, {
+      steps: 1,
+      depth: bodyD,
+      bevelEnabled: true,
+      bevelThickness,
+      bevelSize,
+      bevelSegments: 4,
+    });
+    // Recentre the extruded geometry to (0,0,0). Front face (with
+    // bevel) sits at z = (bodyD / 2) + bevelThickness after this.
+    bodyGeometry.translate(0, 0, -bodyD / 2);
+    bodyGeometry.computeVertexNormals();
+
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      color: 0x17171a,
+      roughness: 0.55,
+      metalness: 0.25,
+    });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    phone.add(body);
+
+    // Screen — a rounded-rectangle plane a hair in front of the
+    // bezel's beveled front face. Must sit at z ≥ (bodyD/2 +
+    // bevelThickness) or it renders INSIDE the bezel and the phone
+    // looks blank. ShapeGeometry's default UVs are in world space
+    // (vertex.x, vertex.y), so we normalise them below or the
+    // texture maps way outside the [0,1] range.
+    const screenW = bodyW - 0.14;
+    const screenH = bodyH - 0.24;
+    const screenCornerRadius = 0.14;
+    const screenZ = bodyD / 2 + bevelThickness + 0.005;
+    const screenShape = makeRoundedRectShape(
+      screenW,
+      screenH,
+      screenCornerRadius,
+    );
+    const screenGeometry = new THREE.ShapeGeometry(screenShape, 32);
+    normaliseUVs(screenGeometry, screenW, screenH);
+
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin('anonymous');
+    loader.load(
+      textureUrl,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        const screenMaterial = new THREE.MeshBasicMaterial({
+          map: tex,
+          toneMapped: false,
+        });
+        const screen = new THREE.Mesh(screenGeometry, screenMaterial);
+        screen.position.z = screenZ;
+        screen.renderOrder = 1;
+        phone.add(screen);
+
+        // Once the screen texture is on, swap opacity to reveal the
+        // canvas (fallback img fades out).
+        container.classList.add('is-live');
+      },
+      undefined,
+      () => {
+        // Texture load failed — leave the fallback img in place. The
+        // dark bezel behind will still render but users will see the
+        // static shot on top.
+        container.classList.remove('is-live');
+      },
+    );
+
+    // --- Sizing (ResizeObserver — keeps aspect on layout shifts) --
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w === 0 || h === 0) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(container);
+
+    // --- Interaction (mouse follow, gentle) ------------------------
+    // Target rotation is set by the cursor position; actual rotation
+    // is eased toward the target every frame for a smooth trail.
+    let targetRotX = 0;
+    let targetRotY = -0.07; // Very slight resting turn — reads as
+    // "considered composition", not a flat texture.
+
+    const handlePointer = (event: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / rect.width - 0.5; // -0.5..0.5
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      targetRotY = nx * 0.35;
+      targetRotX = -ny * 0.22;
+    };
+    const handleLeave = () => {
+      targetRotX = 0;
+      targetRotY = -0.07;
+    };
+
+    // Listen on the whole hero visual so the interaction feels
+    // generous — the user does not have to hover pixel-accurate over
+    // the phone to influence it.
+    const hoverTarget = container.closest('.hero__visual') || container;
+    hoverTarget.addEventListener('pointermove', handlePointer as EventListener);
+    hoverTarget.addEventListener('pointerleave', handleLeave);
+
+    // --- Animation loop -------------------------------------------
+    const clock = new THREE.Clock();
+    let running = false;
+    let inView = false;
+
+    const tick = () => {
+      if (!running) return;
+      const t = clock.getElapsedTime();
+
+      // Slow vertical float (~0.12 units peak-to-peak)
+      phone.position.y = Math.sin(t * 0.5) * 0.06;
+
+      // Ease toward the target rotation.
+      phone.rotation.y += (targetRotY - phone.rotation.y) * 0.06;
+      phone.rotation.x += (targetRotX - phone.rotation.x) * 0.06;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      clock.start();
+      tick();
+    };
+
+    const stopLoop = () => {
+      running = false;
+      clock.stop();
+    };
+
+    // Pause the render loop when the phone scrolls out of view. With
+    // 6 phones on the /nextlife page, only the ones the user is
+    // actually looking at should be burning frames.
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          inView = entry.isIntersecting;
+          if (inView && !document.hidden) startLoop();
+          else stopLoop();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    visibilityObserver.observe(container);
+
+    // Also honor the tab-hidden signal — no point rendering when the
+    // window is in another tab or minimised.
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && inView) startLoop();
+      else stopLoop();
+    });
+
+    // Kick off immediately — we were only booted once the container
+    // intersected the outer lazy-init observer, so we're in view.
+    startLoop();
+  }
+
+  /**
+   * ShapeGeometry ships default UVs equal to the vertex XY position,
+   * which reads as "the texture is 1×1 world unit and gets sampled
+   * way outside the [0,1] range". We rewrite the UV attribute to map
+   * the shape's bounding box (centred on origin) to [0,1] so the
+   * texture fills the shape cleanly.
+   */
+  function normaliseUVs(
+    geometry: THREE.BufferGeometry,
+    width: number,
+    height: number,
+  ) {
+    const pos = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const u = (x + width / 2) / width;
+      const v = (y + height / 2) / height;
+      uv.setXY(i, u, v);
+    }
+    uv.needsUpdate = true;
+  }
+
+  /**
+   * Rounded rectangle centred on (0,0). Used both as the bezel
+   * profile (extruded) and the screen shape (flat).
+   */
+  function makeRoundedRectShape(
+    width: number,
+    height: number,
+    radius: number,
+  ): THREE.Shape {
+    const w = width;
+    const h = height;
+    const r = Math.min(radius, w / 2, h / 2);
+    const x = -w / 2;
+    const y = -h / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(x + r, y);
+    shape.lineTo(x + w - r, y);
+    shape.quadraticCurveTo(x + w, y, x + w, y + r);
+    shape.lineTo(x + w, y + h - r);
+    shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    shape.lineTo(x + r, y + h);
+    shape.quadraticCurveTo(x, y + h, x, y + h - r);
+    shape.lineTo(x, y + r);
+    shape.quadraticCurveTo(x, y, x + r, y);
+    return shape;
+  }
+</script>

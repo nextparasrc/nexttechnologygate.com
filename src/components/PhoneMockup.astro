@@ -1,0 +1,431 @@
+---
+export interface Props {
+  variant?: 'home' | 'rules';
+}
+
+const { variant = 'home' } = Astro.props;
+---
+
+<div class={`phone phone--${variant}`}>
+  <div class="phone__frame">
+    <div class="phone__notch"></div>
+    <div class="phone__screen">
+      {variant === 'home' && (
+        <div class="mock-home">
+          <div class="mock-home__topbar">
+            <div class="mock-home__time">9:41</div>
+            <div class="mock-home__status">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+          <div class="mock-home__hero">
+            <div class="mock-home__greeting">Good Morning,</div>
+            <div class="mock-home__sub">You've got this.</div>
+            <div class="mock-home__day">Day 23</div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card__icon mock-card__icon--blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="mock-card__title">Daily Check-in</div>
+              <div class="mock-card__sub">How are you feeling today?</div>
+            </div>
+          </div>
+          <button class="mock-cta">Start Check-in</button>
+          <div class="mock-progress">
+            <div class="mock-progress__label">Your Progress</div>
+            <div class="mock-progress__row">
+              <div class="mock-progress__ring">
+                <svg viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15" fill="none" stroke="url(#ringGradient)" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="22.6" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                  <defs>
+                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#4B7CFF"/>
+                      <stop offset="100%" stop-color="#22D3A6"/>
+                    </linearGradient>
+                  </defs>
+                  <text x="18" y="21" text-anchor="middle" font-size="9" fill="#F6FAFF" font-weight="700">76%</text>
+                </svg>
+              </div>
+              <div>
+                <div class="mock-progress__title">Keep going!</div>
+                <div class="mock-progress__sub">You're making progress.</div>
+                <svg class="mock-progress__spark" viewBox="0 0 60 20" fill="none" stroke="#22D3A6" stroke-width="1.5">
+                  <path d="M0 15 L10 10 L20 12 L30 6 L40 8 L50 4 L60 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mock-card mock-card--crisis">
+            <div class="mock-card__icon mock-card__icon--red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            <div>
+              <div class="mock-card__title">Crisis Support</div>
+              <div class="mock-card__sub">Need help right now?</div>
+            </div>
+          </div>
+          <button class="mock-cta mock-cta--red">Open Crisis Mode</button>
+          <div class="mock-tabbar">
+            <div class="mock-tab mock-tab--active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Home</span>
+            </div>
+            <div class="mock-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Rules</span></div>
+            <div class="mock-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg><span>Check-in</span></div>
+            <div class="mock-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 3-3 4 4 7-7"/></svg><span>Progress</span></div>
+            <div class="mock-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg><span>Profile</span></div>
+          </div>
+        </div>
+      )}
+      {variant === 'rules' && (
+        <div class="mock-rules">
+          <div class="mock-home__topbar">
+            <div class="mock-home__time">9:41</div>
+            <div class="mock-home__status">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+          </div>
+          <div class="mock-rules__header">
+            <div class="mock-rules__title">Your Rules</div>
+            <div class="mock-rules__sub">Your streaks</div>
+          </div>
+          <div class="mock-rule">
+            <div>
+              <div class="mock-rule__title">No Gambling</div>
+              <div class="mock-rule__sub">23 days</div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="mock-rule">
+            <div>
+              <div class="mock-rule__title">No Pornography</div>
+              <div class="mock-rule__sub">72 days</div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="mock-rule">
+            <div>
+              <div class="mock-rule__title">No Alcohol</div>
+              <div class="mock-rule__sub">30 days</div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="mock-rule">
+            <div>
+              <div class="mock-rule__title">No Smoking</div>
+              <div class="mock-rule__sub">5 days</div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    width: 260px;
+    height: 540px;
+    flex-shrink: 0;
+  }
+
+  .phone--rules {
+    width: 220px;
+    height: 460px;
+  }
+
+  .phone__frame {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #1a2544 0%, #0e1a34 100%);
+    border-radius: 40px;
+    padding: 8px;
+    box-shadow:
+      0 40px 80px rgba(0, 0, 0, 0.5),
+      0 0 0 2px rgba(148, 163, 184, 0.1),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.05);
+    position: relative;
+  }
+
+  .phone__notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 22px;
+    background: #050915;
+    border-radius: 0 0 12px 12px;
+    z-index: 2;
+  }
+
+  .phone__screen {
+    background: linear-gradient(180deg, #0a0f24 0%, #050915 100%);
+    border-radius: 32px;
+    height: 100%;
+    padding: 32px 14px 8px;
+    overflow: hidden;
+    position: relative;
+    font-size: 10px;
+  }
+
+  /* Mock UI — home screen */
+  .mock-home {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .mock-home__topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0 4px;
+  }
+
+  .mock-home__status {
+    display: flex;
+    gap: 3px;
+  }
+
+  .mock-home__status .dot {
+    width: 3px;
+    height: 3px;
+    background: var(--text-primary);
+    border-radius: 50%;
+  }
+
+  .mock-home__hero {
+    padding: 4px 4px 0;
+    position: relative;
+  }
+
+  .mock-home__greeting {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 12px;
+  }
+
+  .mock-home__sub {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .mock-home__day {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .mock-card {
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .mock-card__icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .mock-card__icon svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .mock-card__icon--blue {
+    background: rgba(59, 130, 246, 0.2);
+    color: var(--accent-blue-bright);
+  }
+
+  .mock-card__icon--red {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+  }
+
+  .mock-card__title {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 10px;
+  }
+
+  .mock-card__sub {
+    color: var(--text-muted);
+    font-size: 8.5px;
+    margin-top: 1px;
+  }
+
+  .mock-cta {
+    background: var(--gradient-cta);
+    color: #fff;
+    border: none;
+    padding: 7px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .mock-cta--red {
+    background: #e53e3e;
+  }
+
+  .mock-progress {
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 8px;
+  }
+
+  .mock-progress__label {
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .mock-progress__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .mock-progress__ring {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .mock-progress__ring svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mock-progress__title {
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .mock-progress__sub {
+    color: var(--text-muted);
+    font-size: 8px;
+  }
+
+  .mock-progress__spark {
+    width: 60px;
+    height: 12px;
+    margin-top: 3px;
+  }
+
+  .mock-tabbar {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .mock-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-muted);
+    font-size: 6.5px;
+    font-weight: 500;
+  }
+
+  .mock-tab svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .mock-tab--active {
+    color: var(--accent-blue-bright);
+  }
+
+  /* Mock UI — rules screen */
+  .mock-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .mock-rules__header {
+    padding: 0 4px;
+  }
+
+  .mock-rules__title {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .mock-rules__sub {
+    color: var(--text-muted);
+    font-size: 9px;
+    margin-top: 1px;
+  }
+
+  .mock-rule {
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mock-rule__title {
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .mock-rule__sub {
+    color: var(--text-muted);
+    font-size: 8.5px;
+    margin-top: 1px;
+  }
+
+  .mock-rule svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .phone {
+      width: 220px;
+      height: 460px;
+    }
+    .phone--rules {
+      width: 180px;
+      height: 380px;
+    }
+  }
+</style>

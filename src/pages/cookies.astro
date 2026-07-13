@@ -1,0 +1,15 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('legal', 'cookie-notice');
+if (!entry) throw new Error('Missing legal/cookie-notice.md');
+const { Content } = await entry.render();
+---
+
+<LegalPage
+  title="Cookie Notice · Next Technology Gate"
+  description="This website does not use cookies. Full disclosure inside."
+>
+  <Content />
+</LegalPage>

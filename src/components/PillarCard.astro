@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icon-types';
+
+export interface Props {
+  icon: IconName;
+  title: string;
+  body: string;
+  tone?: 'blue' | 'green' | 'purple' | 'red';
+}
+
+const { icon, title, body, tone = 'blue' } = Astro.props;
+---
+
+<div class={`pillar pillar--${tone}`}>
+  <div class="pillar__icon">
+    <Icon name={icon} size={28} strokeWidth={1.75} />
+  </div>
+  <div class="pillar__title">{title}</div>
+  <div class="pillar__body">{body}</div>
+</div>
+
+<style>
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px 8px;
+  }
+
+  .pillar__icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-blue-bright);
+    border: 1.5px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .pillar--green .pillar__icon {
+    background: rgba(34, 211, 166, 0.1);
+    color: var(--accent-green-bright);
+    border-color: rgba(34, 211, 166, 0.3);
+  }
+
+  .pillar--purple .pillar__icon {
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--accent-purple-bright);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+
+  .pillar--red .pillar__icon {
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .pillar__title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+
+  .pillar__body {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 22ch;
+  }
+</style>

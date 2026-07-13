@@ -1,0 +1,254 @@
+---
+import '../styles/globals.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import {
+  STRINGS,
+  DEFAULT_LOCALE,
+  alternateHref,
+  localisedPath,
+  type Locale,
+} from '../i18n';
+
+export interface Props {
+  title: string;
+  description?: string;
+  active?: 'home' | 'about' | 'nextlife' | 'company' | 'contact' | null;
+  /** Override the default OG preview image (site.png) — used on
+   *  product pages where a product-specific preview reads better. */
+  ogImage?: string;
+  /** Extra JSON-LD blocks to inject alongside the Organization
+   *  schema. Anything that describes what a specific page is *for* —
+   *  e.g. SoftwareApplication on /nextlife. Each value is stringified
+   *  into a <script type="application/ld+json"> tag. */
+  jsonLd?: unknown[];
+  /** Locale of the current page. Defaults to the site's default
+   *  (EN). TR pages under /tr/* pass 'tr' explicitly. */
+  locale?: Locale;
+}
+
+const {
+  title,
+  description,
+  active = null,
+  ogImage = '/og/site.png',
+  jsonLd = [],
+  locale = DEFAULT_LOCALE,
+} = Astro.props;
+
+const strings = STRINGS[locale];
+const otherLocale: Locale = locale === 'en' ? 'tr' : 'en';
+const alternate = STRINGS[otherLocale];
+
+const defaultDescription =
+  locale === 'tr'
+    ? 'NEXT TECHNOLOGY GATE LTD — mobil uygulamalar ve AI destekli dijital ürünler. NextLife AI’nın yapımcısı.'
+    : 'NEXT TECHNOLOGY GATE LTD — mobile applications and AI-powered digital products. Makers of NextLife AI.';
+
+const finalDescription = description ?? defaultDescription;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const ogImageUrl = new URL(ogImage, Astro.site).toString();
+
+// hreflang alternates — one link per locale, plus x-default pointing
+// at the EN version. Google uses these to serve the right language
+// per user Accept-Language / geography. If a page has no TR (or EN)
+// equivalent, alternateHref() gracefully degrades to that locale's
+// homepage rather than 404-ing.
+const alternates = [
+  {
+    hreflang: 'en',
+    href: new URL(alternateHref(Astro.url.pathname, 'en'), Astro.site).toString(),
+  },
+  {
+    hreflang: 'tr',
+    href: new URL(alternateHref(Astro.url.pathname, 'tr'), Astro.site).toString(),
+  },
+  {
+    hreflang: 'x-default',
+    href: new URL(alternateHref(Astro.url.pathname, 'en'), Astro.site).toString(),
+  },
+];
+
+// Organization schema — sits on every page. Google uses this for the
+// Knowledge Panel + rich results whenever anyone searches for the
+// company name. Keep it lean and accurate; anything overstated here
+// will hurt more than it helps.
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'NEXT TECHNOLOGY GATE LTD',
+  alternateName: 'Next Technology Gate',
+  url: 'https://nexttechnologygate.com',
+  logo: 'https://nexttechnologygate.com/favicon.svg',
+  description: finalDescription,
+  foundingLocation: {
+    '@type': 'Place',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'London',
+      addressCountry: 'GB',
+    },
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '4th Floor, Silverstream House, 45 Fitzroy Street',
+    addressLocality: 'London',
+    postalCode: 'W1T 6EB',
+    addressCountry: 'GB',
+  },
+  identifier: {
+    '@type': 'PropertyValue',
+    propertyID: 'Companies House Company Number',
+    value: '17069158',
+  },
+  sameAs: [
+    'https://find-and-update.company-information.service.gov.uk/company/17069158',
+  ],
+};
+
+const structuredData = [organizationSchema, ...jsonLd];
+---
+
+<!doctype html>
+<html lang={strings.htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={finalDescription} />
+    <meta name="theme-color" content="#0f0f10" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+
+    {alternates.map((a) => (
+      <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+    ))}
+
+    {/* Open Graph — the preview card most social platforms render */}
+    <meta property="og:site_name" content="Next Technology Gate" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={finalDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={strings.ogLocale} />
+    <meta property="og:locale:alternate" content={alternate.ogLocale} />
+
+    {/* Twitter/X — falls back to og: automatically, but the large
+        image variant needs the twitter:card override */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={finalDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {/* Machine-readable identity for search + rich results */}
+    {structuredData.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true" data-ambient-glow></div>
+    <a href="#main" class="skip-link">
+      {locale === 'tr' ? 'İçeriğe atla' : 'Skip to main content'}
+    </a>
+    <Nav active={active} locale={locale} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    <script>
+      // Page-wide ambient glow — follows the cursor with an eased
+      // lerp so it feels intentional, not twitchy. On touch or
+      // reduced-motion the glow stays parked at its initial CSS
+      // position (upper-right diagonal), which still gives the page
+      // some warmth without any movement.
+      document.addEventListener('DOMContentLoaded', () => {
+        const glow = document.querySelector<HTMLElement>('[data-ambient-glow]');
+        if (!glow) return;
+
+        const reducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        if (reducedMotion) return;
+
+        // Seed from the current CSS custom properties so the first
+        // frame doesn't jerk from the CSS default to (0,0).
+        let targetX = window.innerWidth * 0.65;
+        let targetY = window.innerHeight * 0.25;
+        let currentX = targetX;
+        let currentY = targetY;
+
+        const applyPosition = () => {
+          const xPct = (currentX / window.innerWidth) * 100;
+          const yPct = (currentY / window.innerHeight) * 100;
+          glow.style.setProperty('--glow-x', xPct + '%');
+          glow.style.setProperty('--glow-y', yPct + '%');
+        };
+
+        window.addEventListener(
+          'pointermove',
+          (event) => {
+            targetX = event.clientX;
+            targetY = event.clientY;
+          },
+          { passive: true },
+        );
+
+        // On resize, keep the glow anchored to its viewport-relative
+        // position so the composition doesn't jump.
+        window.addEventListener('resize', () => {
+          // Nothing to recompute — the % conversion in applyPosition
+          // rides the new viewport dimensions automatically.
+        });
+
+        let running = true;
+        const tick = () => {
+          if (!running) return;
+          // Ease toward the target position (10% per frame). This
+          // creates a slight trail on cursor moves that reads as
+          // "atmospheric" rather than a hard-coupled cursor spotlight.
+          currentX += (targetX - currentX) * 0.08;
+          currentY += (targetY - currentY) * 0.08;
+          applyPosition();
+          requestAnimationFrame(tick);
+        };
+        tick();
+
+        // Pause the loop when the tab is hidden.
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            running = false;
+          } else {
+            running = true;
+            tick();
+          }
+        });
+      });
+    </script>
+
+    <style>
+      .skip-link {
+        position: absolute;
+        top: -40px;
+        left: 8px;
+        background: var(--accent);
+        color: var(--bg);
+        padding: 8px 14px;
+        border-radius: 2px;
+        font-weight: 600;
+        z-index: 100;
+        transition: top 0.15s ease;
+      }
+      .skip-link:focus {
+        top: 8px;
+      }
+    </style>
+  </body>
+</html>

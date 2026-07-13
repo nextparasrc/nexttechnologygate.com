@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About · Next Technology Gate"
+  description="Next Technology Gate is a UK-registered technology company. About us, our approach, and how to reach us."
+  active="about"
+>
+  <section class="section">
+    <div class="container">
+      <div class="hero">
+        <div class="meta">About</div>
+        <h1 class="hero__title">
+          A quiet company, building fewer things — properly.
+        </h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="split">
+        <div class="split__aside">
+          <div class="meta">The Story</div>
+        </div>
+        <div class="split__main prose">
+          <p>
+            Next Technology Gate was founded to build software that respects
+            the people who use it. That principle drives every early decision
+            — the products we choose to build, the categories of data we
+            choose not to collect, and the way we present ourselves.
+          </p>
+          <p>
+            We favour restraint over reach. One product at a time. Turkish and
+            English markets first. Anonymous account models where the shape of
+            the problem allows it. No third-party analytics. No trackers.
+          </p>
+          <p>
+            Our first product, <a href="/nextlife" class="link">NextLife AI</a>,
+            reflects this — it is a digital companion designed to increase
+            self-awareness, not to instruct, correct, or judge. It is anonymous
+            by default and treats the person on the other side of the screen as
+            a partner rather than a data source.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="split">
+        <div class="split__aside">
+          <div class="meta">The People</div>
+        </div>
+        <div class="split__main">
+          <div class="record">
+            <div class="record__row">
+              <div class="record__label">Founder & Director</div>
+              <div class="record__value">
+                Burak Acet
+                <a href="mailto:burak@nexttechnologygate.com" class="record__email">
+                  burak@nexttechnologygate.com
+                </a>
+              </div>
+            </div>
+            <div class="record__row">
+              <div class="record__label">Chief Technology Officer</div>
+              <div class="record__value">
+                Muhammad Huzaifa
+                <a href="mailto:huzaifa@nexttechnologygate.com" class="record__email">
+                  huzaifa@nexttechnologygate.com
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="split__cta">
+            <a
+              href="https://find-and-update.company-information.service.gov.uk/company/17069158"
+              rel="noopener noreferrer"
+              target="_blank"
+              class="action"
+            >
+              Verify on Companies House
+              <span class="action__arrow">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="split">
+        <div class="split__aside">
+          <div class="meta">Principles</div>
+        </div>
+        <div class="split__main">
+          <div class="numbered">
+            <div class="numbered__num">01</div>
+            <div>
+              <div class="numbered__title">Privacy is a starting point, not a feature.</div>
+              <p class="numbered__body">
+                We design products that work without collecting names, emails,
+                or phone numbers. When a feature can be built without personal
+                data, that's the version we ship.
+              </p>
+            </div>
+          </div>
+
+          <div class="numbered">
+            <div class="numbered__num">02</div>
+            <div>
+              <div class="numbered__title">Simplicity over cleverness.</div>
+              <p class="numbered__body">
+                Every screen has a job. If a feature doesn't serve the user's
+                real goal, we cut it. Fewer things, done well, beats a
+                dashboard nobody reads.
+              </p>
+            </div>
+          </div>
+
+          <div class="numbered">
+            <div class="numbered__num">03</div>
+            <div>
+              <div class="numbered__title">Show, don't tell.</div>
+              <p class="numbered__body">
+                We ship apps that reflect what people actually do — not what
+                we think they should. Every design decision comes from
+                watching real behaviour.
+              </p>
+            </div>
+          </div>
+
+          <div class="numbered">
+            <div class="numbered__num">04</div>
+            <div>
+              <div class="numbered__title">Long-term over quick wins.</div>
+              <p class="numbered__body">
+                Behavioural change is slow. Our products are built to be
+                useful for months, and honest about what technology can and
+                cannot do.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 900px;
+    padding-block: clamp(16px, 4vw, 40px);
+  }
+  .hero__title {
+    max-width: 780px;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 56px;
+  }
+  @media (max-width: 820px) {
+    .split {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  .split__aside .meta {
+    padding-top: 8px;
+  }
+  .split__cta {
+    margin-top: 32px;
+  }
+
+  .record__email {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--text-mute);
+    letter-spacing: 0.01em;
+    border-bottom: 1px dotted var(--rule-strong);
+    transition: color 0.15s ease, border-color 0.15s ease;
+    width: fit-content;
+  }
+  .record__email:hover {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+</style>

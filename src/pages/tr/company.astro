@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Şirket · Next Technology Gate"
+  description="NEXT TECHNOLOGY GATE LTD için yasal bilgiler. Şirket No. 17069158, İngiltere ve Galler’de kayıtlıdır."
+  active="company"
+  locale="tr"
+>
+  <section class="section">
+    <div class="container">
+      <div class="hero">
+        <div class="meta">Şirket Kaydı</div>
+        <h1 class="hero__title">
+          Yasal bilgiler.
+        </h1>
+        <p class="hero__lede prose">
+          Bu sayfadaki her şey Companies House kamu sicilinde mevcuttur.
+          Bir uyumluluk veya tedarikçi kayıt süreci için belirli bir formatta
+          belgeye ihtiyacınız varsa lütfen
+          <a href="/tr/contact" class="link">bize ulaşın</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="record">
+        <div class="record__row">
+          <div class="record__label">Yasal ad</div>
+          <div class="record__value">NEXT TECHNOLOGY GATE LTD</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Şirket numarası</div>
+          <div class="record__value mono">17069158</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Şirket türü</div>
+          <div class="record__value">Özel Limited Şirket</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Kayıtlı yer</div>
+          <div class="record__value">İngiltere ve Galler</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Kayıtlı adres</div>
+          <div class="record__value">
+            4th Floor, Silverstream House<br />
+            45 Fitzroy Street<br />
+            London W1T 6EB<br />
+            United Kingdom
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Direktör</div>
+          <div class="record__value">Burak Acet</div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Genel iletişim</div>
+          <div class="record__value">
+            <a href="mailto:contact@nexttechnologygate.com">
+              contact@nexttechnologygate.com
+            </a>
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Veri ve gizlilik talepleri</div>
+          <div class="record__value">
+            <a href="mailto:privacy@nexttechnologygate.com">
+              privacy@nexttechnologygate.com
+            </a>
+          </div>
+        </div>
+        <div class="record__row">
+          <div class="record__label">Kamu sicili</div>
+          <div class="record__value">
+            <a
+              href="https://find-and-update.company-information.service.gov.uk/company/17069158"
+              rel="noopener noreferrer"
+              target="_blank"
+            >Companies House ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container ch-cta-wrap">
+      <a
+        href="https://find-and-update.company-information.service.gov.uk/company/17069158"
+        rel="noopener noreferrer"
+        target="_blank"
+        class="btn btn--primary"
+      >
+        Companies House’de görüntüle
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 780px;
+    padding-block: clamp(24px, 6vw, 80px);
+  }
+  .hero__title {
+    margin-bottom: 32px;
+  }
+  .hero__lede {
+    max-width: 620px;
+  }
+  .link {
+    color: var(--accent);
+    border-bottom: 1px solid rgba(139, 167, 214, 0.35);
+  }
+  .ch-cta-wrap {
+    margin-top: 36px;
+    display: flex;
+    justify-content: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    font-weight: 600;
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .btn:hover {
+    background: transparent;
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+</style>

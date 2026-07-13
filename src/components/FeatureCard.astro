@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icon-types';
+
+export interface Props {
+  icon: IconName;
+  tone?: 'blue' | 'green' | 'purple' | 'red';
+  title: string;
+  body: string;
+}
+
+const { icon, tone = 'blue', title, body } = Astro.props;
+---
+
+<div class="card">
+  <div class={`card__icon card__icon--${tone}`}>
+    <Icon name={icon} size={24} />
+  </div>
+  <div class="card__title">{title}</div>
+  <div class="card__body">{body}</div>
+</div>

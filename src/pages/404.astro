@@ -1,0 +1,300 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · Not Found · Next Technology Gate"
+  description="The page you're after isn't here. Head back home."
+>
+  <section class="section notfound">
+    <div class="container notfound__inner">
+      <div class="notfound__code serif">
+        4<span class="notfound__code-mid">0</span>4
+      </div>
+
+      <div class="notfound__body" data-notfound-body>
+        <div class="lang lang--en" data-lang="en">
+          <div class="meta">Wrong Turn</div>
+          <h1 class="notfound__title">
+            This page isn't where you left it.
+          </h1>
+          <p class="notfound__desc">
+            The address either moved, got mistyped, or never existed.
+            No harm done — head back and try again.
+          </p>
+          <div class="notfound__ctas">
+            <a href="/" class="btn btn--primary">
+              Back to Home
+              <span class="btn__arrow">→</span>
+            </a>
+            <a href="/nextlife" class="btn btn--ghost">
+              See NextLife AI
+            </a>
+          </div>
+          <a href="#" class="lang-swap" data-lang-swap="tr">Türkçe →</a>
+        </div>
+
+        <div class="lang lang--divider" aria-hidden="true">·</div>
+
+        <div class="lang lang--tr" data-lang="tr">
+          <div class="meta">Yanlış Yol</div>
+          <h2 class="notfound__title-tr">
+            Aradığın sayfa burada değil.
+          </h2>
+          <p class="notfound__desc">
+            Adres taşınmış, yanlış yazılmış ya da hiç var olmamış olabilir.
+            Sorun değil — geri dön ve tekrar dene.
+          </p>
+          <div class="notfound__ctas">
+            <a href="/tr/" class="btn btn--primary">
+              Ana Sayfaya Dön
+              <span class="btn__arrow">→</span>
+            </a>
+            <a href="/tr/nextlife" class="btn btn--ghost">
+              NextLife AI'ı Gör
+            </a>
+          </div>
+          <a href="#" class="lang-swap" data-lang-swap="en">English →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(48px, 8vw, 96px);
+  }
+
+  .notfound__inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(40px, 6vw, 80px);
+    align-items: start;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 720px) {
+    .notfound__inner {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  /* Big serif "404" as a visual anchor. The middle zero gets the brand
+     blue so the glyph reads as a designed moment, not filler. */
+  .notfound__code {
+    font-family: var(--serif);
+    font-size: clamp(120px, 20vw, 220px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    font-weight: 500;
+    background: linear-gradient(
+      140deg,
+      var(--text) 0%,
+      rgba(var(--glow-blue), 0.7) 45%,
+      rgba(var(--glow-green), 0.65) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 8px 40px rgba(var(--glow-blue), 0.25);
+  }
+
+  .notfound__code-mid {
+    font-style: italic;
+    color: rgba(var(--glow-blue), 0.9);
+  }
+
+  .notfound__body {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .lang {
+    max-width: 52ch;
+  }
+
+  .lang--divider {
+    height: 1px;
+    background: var(--rule);
+    max-width: 200px;
+    margin: 0;
+    font-size: 0;
+  }
+
+  .notfound__title {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 16px 0 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .notfound__title-tr {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 16px 0 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .notfound__desc {
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--text-mute);
+    margin-bottom: 24px;
+    max-width: 46ch;
+  }
+
+  .notfound__ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.18s ease;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    white-space: nowrap;
+  }
+
+  .btn--primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .btn--primary:hover {
+    background: transparent;
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--text-mute);
+    border-color: var(--rule-strong);
+  }
+
+  .btn--ghost:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .btn__arrow {
+    font-family: var(--serif);
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .btn:hover .btn__arrow {
+    transform: translateX(3px);
+  }
+
+  /* Language swap link — small and dim; only shown to JS-enabled
+     users once the mismatched half is hidden. */
+  .lang-swap {
+    display: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    transition: color 0.15s ease;
+    max-width: 300px;
+  }
+
+  .lang-swap:hover {
+    color: var(--text);
+  }
+
+  [data-notfound-body][data-locale] .lang-swap {
+    display: inline-block;
+  }
+
+  /* When JS has picked a locale, hide the mismatched half + its
+     divider so only the matching content renders. */
+  [data-notfound-body][data-locale='en'] .lang--tr,
+  [data-notfound-body][data-locale='en'] .lang--divider {
+    display: none;
+  }
+
+  [data-notfound-body][data-locale='tr'] .lang--en,
+  [data-notfound-body][data-locale='tr'] .lang--divider {
+    display: none;
+  }
+</style>
+
+<script>
+  // Route-aware 404. This page is served by nginx as the fallback for
+  // any unmatched URL. We read the current pathname to decide which
+  // language block to render:
+  //   /tr/anything  → Turkish
+  //   anything else → English
+  //
+  // The mismatched half is hidden via a data-locale attribute the CSS
+  // reads. A small "Türkçe → / English →" link is exposed so users
+  // who did want the other language can flip.
+  //
+  // Progressive: with no JS the page renders bilingual (both blocks
+  // + a hairline divider). JS only trims down for the request the
+  // user made.
+  document.addEventListener('DOMContentLoaded', () => {
+    const body = document.querySelector<HTMLElement>('[data-notfound-body]');
+    if (!body) return;
+
+    const path = window.location.pathname;
+    const isTurkish = /^\/tr(\/|$)/.test(path);
+    const locale = isTurkish ? 'tr' : 'en';
+
+    body.dataset.locale = locale;
+    document.documentElement.lang = locale;
+    document.title = isTurkish
+      ? '404 · Sayfa Bulunamadı · Next Technology Gate'
+      : '404 · Not Found · Next Technology Gate';
+
+    // Swap link: manually flip the visible locale without leaving
+    // the 404 page. Useful for users who landed here from a
+    // language-mismatched link (e.g. a TR user hit an EN broken URL).
+    document.querySelectorAll<HTMLAnchorElement>('[data-lang-swap]').forEach(
+      (link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          const target = link.dataset.langSwap;
+          if (target === 'en' || target === 'tr') {
+            body.dataset.locale = target;
+            document.documentElement.lang = target;
+            document.title =
+              target === 'tr'
+                ? '404 · Sayfa Bulunamadı · Next Technology Gate'
+                : '404 · Not Found · Next Technology Gate';
+          }
+        });
+      },
+    );
+  });
+</script>
