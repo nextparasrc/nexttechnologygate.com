@@ -1,0 +1,152 @@
+---
+import '../../styles/shop.css';
+import ProductCover from './ProductCover.astro';
+import type { ProductConfig } from '../../data/catalog';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+import { defaultOption, fallbackLang, maxQuantity, text } from '../../lib/catalog';
+import { factsSummary, priceLabel, productUrl } from '../../lib/shop-view';
+
+export interface Props {
+  product: ProductConfig;
+  locale: Locale;
+}
+
+const { product, locale } = Astro.props;
+const s = SHOP_STRINGS[locale].product;
+const url = productUrl(product.slug, locale);
+const price = priceLabel(product, locale);
+const summary = factsSummary(product, locale);
+// Single-option products can be added straight from the card; products
+// with options link to their page so the buyer chooses first.
+const quickAdd = product.options.length === 1;
+---
+
+<article class="card">
+  <a href={url} class="card__cover" tabindex="-1" aria-hidden="true">
+    <ProductCover product={product} locale={locale} />
+  </a>
+  {summary && <div class="shop-tag">{summary}</div>}
+  <h3 class="card__title" lang={fallbackLang(product.title, locale)}><a href={url}>{text(product.title, locale)}</a></h3>
+  <p class="card__sub" lang={fallbackLang(product.subtitle, locale)}>{text(product.subtitle, locale)}</p>
+  <div class="card__foot">
+    <span class="shop-price">
+      {price.from && <span class="shop-price__from">{price.from}</span>}
+      {price.amount}
+    </span>
+    {
+      quickAdd ? (
+        <a
+          href={url}
+          class="card__action"
+          data-quick-add
+          data-product={product.id}
+          data-option={defaultOption(product).id}
+          data-max={maxQuantity(product)}
+          data-cart-url={localisedPath('/cart', locale)}
+          data-label-added={`✓ ${s.inCart}`}
+        >
+          {s.addToCart} +
+        </a>
+      ) : (
+        <a href={url} class="card__action">
+          {s.chooseOption} →
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .card__cover {
+    display: block;
+    transition: transform 0.25s ease;
+  }
+  .card:hover .card__cover {
+    transform: translateY(-2px);
+  }
+  .card__title {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+  .card__title a:hover {
+    color: var(--accent-hover);
+  }
+  .card__sub {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-mute);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .card__action {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .card__action:hover {
+    color: var(--accent-hover);
+  }
+  .card__action[data-in-cart] {
+    color: rgb(var(--glow-green));
+  }
+</style>
+
+<script>
+  import { addToCart, findLine, onCartChange } from '../../lib/cart-client';
+
+  // Quick add: the link works without JavaScript (it opens the product
+  // page); with JavaScript it adds to the cart in place. Once the item is
+  // in the cart the link becomes "In cart" and points at the cart.
+  function sync(link: HTMLAnchorElement) {
+    const { product, option, cartUrl, labelAdded } = link.dataset;
+    if (!product || !option) return;
+    if (link.dataset.originalLabel === undefined) {
+      link.dataset.originalLabel = link.textContent ?? '';
+      link.dataset.originalHref = link.getAttribute('href') ?? '';
+    }
+    if (findLine(product, option)) {
+      link.dataset.inCart = '';
+      link.textContent = labelAdded ?? '';
+      if (cartUrl) link.href = cartUrl;
+    } else {
+      delete link.dataset.inCart;
+      link.textContent = link.dataset.originalLabel;
+      link.href = link.dataset.originalHref ?? link.href;
+    }
+  }
+
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-quick-add]'));
+  links.forEach((link) => {
+    sync(link);
+    link.addEventListener('click', (event) => {
+      if (link.dataset.inCart !== undefined) return; // follow the link to the cart
+      const { product, option, max } = link.dataset;
+      if (!product || !option) return;
+      event.preventDefault();
+      addToCart(product, option, 1, Number(max) || 1);
+    });
+  });
+  onCartChange(() => links.forEach(sync));
+</script>

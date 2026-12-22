@@ -9,6 +9,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'book',
     tone: 'blue',
     highlightsLabel: 'learn',
+    chooseLabel: 'option',
     title: {
       en: 'Courses & E-books',
       tr: 'Kurslar ve E-kitaplar',
@@ -24,6 +25,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'package',
     tone: 'purple',
     highlightsLabel: 'included',
+    chooseLabel: 'option',
     title: {
       en: 'Prompt Packs & Templates',
       tr: 'Prompt Paketleri ve Şablonlar',
@@ -39,6 +41,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'user',
     tone: 'green',
     highlightsLabel: 'included',
+    chooseLabel: 'option',
     title: {
       en: 'One-on-One Training',
       tr: 'Birebir Eğitim',
@@ -54,6 +57,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'code',
     tone: 'blue',
     highlightsLabel: 'included',
+    chooseLabel: 'package',
     title: {
       en: 'Software Development',
       tr: 'Yazılım Geliştirme',
@@ -69,6 +73,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'sparkles',
     tone: 'amber',
     highlightsLabel: 'included',
+    chooseLabel: 'package',
     title: {
       en: 'AI Content Production',
       tr: 'AI İçerik Üretimi',
@@ -87,6 +92,7 @@ export const CATEGORIES: CategoryConfig[] = [
     icon: 'video',
     tone: 'purple',
     highlightsLabel: 'included',
+    chooseLabel: 'option',
     title: {
       en: 'Video Production',
       tr: 'Video Prodüksiyon',

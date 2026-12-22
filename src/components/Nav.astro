@@ -1,4 +1,7 @@
 ---
+import Icon from './Icon.astro';
+import { SHOP_STRINGS } from '../i18n/shop';
+import { text, visibleCategories } from '../lib/catalog';
 import {
   STRINGS,
   DEFAULT_LOCALE,
@@ -8,7 +11,7 @@ import {
 } from '../i18n';
 
 export interface Props {
-  active?: 'home' | 'about' | 'nextlife' | 'company' | 'contact' | null;
+  active?: 'home' | 'about' | 'nextlife' | 'company' | 'contact' | 'products' | 'cart' | null;
   locale?: Locale;
 }
 
@@ -33,9 +36,21 @@ const products = [
   },
 ] as const;
 
+const shop = SHOP_STRINGS[locale];
+const productsHref = localisedPath('/products', locale);
+const cartHref = localisedPath('/cart', locale);
+// Shop categories come from the catalogue config; a category disappears
+// here automatically when none of its products are active.
+const categories = visibleCategories().map((c) => ({
+  href: `${productsHref}#category-${c.id}`,
+  name: text(c.title, locale),
+  icon: c.icon,
+  tone: c.tone,
+}));
+
 const homeHref = localisedPath('/', locale);
 const nextlifeHref = localisedPath('/nextlife', locale);
-const productsActive = active === 'nextlife';
+const productsActive = active === 'nextlife' || active === 'products';
 ---
 
 <header class="nav">
@@ -92,9 +107,20 @@ const productsActive = active === 'nextlife';
               </div>
             </a>
           ))}
-          <div class="nav__panel-soon">
-            {s.nav.productsMore}
-          </div>
+          <div class="nav__panel-sep" role="separator"></div>
+          {categories.map((c) => (
+            <a href={c.href} class="nav__panel-item" role="menuitem">
+              <span class={`nav__panel-icon tone-${c.tone}`} aria-hidden="true">
+                <Icon name={c.icon} size={18} />
+              </span>
+              <div class="nav__panel-text">
+                <div class="nav__panel-title">{c.name}</div>
+              </div>
+            </a>
+          ))}
+          <a href={productsHref} class="nav__panel-all" role="menuitem">
+            {shop.nav.viewAll} →
+          </a>
         </div>
       </div>
 
@@ -119,6 +145,18 @@ const productsActive = active === 'nextlife';
         hreflang={otherLocale}
       >
         {s.nav.languageToggleLabel}
+      </a>
+
+      <a
+        href={cartHref}
+        class:list={['nav__cart', { 'nav__cart--active': active === 'cart' }]}
+        aria-label={shop.nav.cart}
+        data-cart-link
+        data-label={shop.nav.cart}
+        data-label-count={JSON.stringify(shop.nav.cartWithCount)}
+      >
+        <Icon name="cart" size={17} />
+        <span class="nav__cart-count" data-cart-count hidden></span>
       </a>
 
       <a href={nextlifeHref} class="nav__cta">
@@ -252,7 +290,7 @@ const productsActive = active === 'nextlife';
     position: absolute;
     top: calc(100% + 12px);
     left: -16px;
-    min-width: 280px;
+    min-width: 320px;
     background: var(--bg-elevated);
     border: 1px solid var(--rule-strong);
     border-radius: 2px;
@@ -355,18 +393,82 @@ const productsActive = active === 'nextlife';
     line-height: 1.45;
   }
 
-  .nav__panel-soon {
+  .nav__panel-sep {
     position: relative;
     z-index: 1;
+    border-top: 1px solid var(--rule);
+    margin: 4px 0;
+  }
+
+  .nav__panel-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--rule-strong);
+    color: rgb(var(--c));
+    background: rgba(var(--c), 0.08);
+  }
+
+  .nav__panel-all {
+    position: relative;
+    z-index: 1;
+    display: block;
     font-family: var(--sans);
-    font-size: 9.5px;
-    color: var(--text-dim);
+    font-size: 10px;
+    color: var(--accent);
     padding: 10px 14px 8px;
     border-top: 1px solid var(--rule);
+    margin-top: 4px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 600;
-    font-style: normal;
+  }
+
+  .nav__panel-all:hover {
+    color: var(--accent-hover);
+  }
+
+  /* Cart */
+  .nav__cart {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--text-mute);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav__cart:hover,
+  .nav__cart--active {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .nav__cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .nav__cart-count[hidden] {
+    display: none;
   }
 
   /* Language toggle */
@@ -447,12 +549,30 @@ const productsActive = active === 'nextlife';
     }
     .nav__panel {
       left: 0;
-      min-width: 240px;
+      min-width: 260px;
     }
   }
 </style>
 
 <script>
+  import { cartCount, onCartChange } from '../lib/cart-client';
+  import { plural, type Plural } from '../i18n/plural';
+
+  // Cart badge: total units in the cart, kept in sync across tabs.
+  const cartLink = document.querySelector<HTMLElement>('[data-cart-link]');
+  const cartBadge = cartLink?.querySelector<HTMLElement>('[data-cart-count]');
+  if (cartLink && cartBadge) {
+    const labelCount = JSON.parse(cartLink.dataset.labelCount ?? '{}') as Plural;
+    const syncBadge = () => {
+      const n = cartCount();
+      cartBadge.hidden = n === 0;
+      cartBadge.textContent = n > 99 ? '99+' : String(n);
+      cartLink.setAttribute('aria-label', n > 0 ? plural(labelCount, n) : (cartLink.dataset.label ?? ''));
+    };
+    syncBadge();
+    onCartChange(syncBadge);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const dropdown = document.querySelector<HTMLElement>('[data-nav-dropdown]');
     if (!dropdown) return;

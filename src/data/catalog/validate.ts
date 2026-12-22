@@ -1,3 +1,4 @@
+import { COMMERCE } from '../commerce.ts';
 import type { CategoryConfig, ProductConfig } from './types.ts';
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -10,6 +11,7 @@ const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function validateCatalog(categories: CategoryConfig[], products: ProductConfig[]): void {
   const errors: string[] = [];
   const categoryIds = new Set<string>();
+  const kindByCategory = new Map(categories.map((c) => [c.id, c.kind]));
 
   for (const category of categories) {
     if (categoryIds.has(category.id)) errors.push(`Duplicate category id "${category.id}"`);
@@ -44,6 +46,16 @@ export function validateCatalog(categories: CategoryConfig[], products: ProductC
       optionIds.add(option.id);
       if (!Number.isSafeInteger(option.price) || option.price <= 0) {
         errors.push(`${at}: option "${option.id}" price must be a positive integer (minor units)`);
+      }
+    }
+
+    if (product.maxQuantity !== undefined) {
+      const max = product.maxQuantity;
+      if (!Number.isInteger(max) || max < 1 || max > COMMERCE.maxLineQuantity) {
+        errors.push(`${at}: maxQuantity must be an integer from 1 to ${COMMERCE.maxLineQuantity}`);
+      }
+      if (kindByCategory.get(product.category) === 'digital' && max !== 1) {
+        errors.push(`${at}: digital products are always limited to 1 per order`);
       }
     }
 

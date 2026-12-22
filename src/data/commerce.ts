@@ -42,6 +42,13 @@ export const COMMERCE = {
 
   /** Cancellation window shown in the delivery & refunds summary. */
   refundWindowDays: 14,
+
+  /** Email-verification links expire after this many hours. */
+  verificationLinkTtlHours: 24,
+
+  /** Digital download links: lifetime and downloads allowed per link. */
+  downloadLinkTtlDays: 7,
+  downloadLinkMaxUses: 5,
 } as const;
 
 /** BCP 47 tag used for number/currency formatting per site locale. */

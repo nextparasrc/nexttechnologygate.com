@@ -43,6 +43,14 @@ The `dist/` folder is a complete static site — deploy anywhere.
 | `/terms` | `src/pages/terms.astro` | Terms of Use (EN) |
 | `/tr/terms` | `src/pages/tr/terms.astro` | Kullanım Koşulları (TR) |
 | `/cookies` | `src/pages/cookies.astro` | Cookie notice (bilingual) |
+| `/products` | `src/pages/products/index.astro` | Products & Services catalogue (+ `/tr/products`) |
+| `/products/[slug]` | `src/pages/products/[slug].astro` | One page per active product (+ `/tr/…`) |
+| `/cart` | `src/pages/cart.astro` | Cart: browser-side, prices from the catalogue (+ `/tr/cart`) |
+| `/checkout` | `src/pages/checkout.astro` | Checkout form → `POST /api/orders` (+ `/tr/checkout`) |
+
+### Products & Services
+
+Everything sold is configured in `src/data/catalog/` (products, options, prices in cents) and `src/data/commerce.ts` (store rules). Pages are generated from that config; setting a product's `status` to `'hidden'` removes its page, its cart eligibility, and (if it was the last one) its category. Consent wording lives in `src/data/consents.ts` and is versioned. Product images: see `src/data/image-prompts.ts` and run `pnpm images:prompts`. Full plan: `docs/commerce-plan.md`.
 
 Legal content lives in `src/content/legal/*.md` and is mirrored from the source-of-truth under `../docs/legal/` in the main project. Update the source docs first, then `cp docs/legal/*.md nexttechnologygate-site/src/content/legal/`.
 

@@ -47,6 +47,8 @@ export interface CategoryConfig {
   icon: IconName;
   tone: Tone;
   highlightsLabel: HighlightsLabel;
+  /** Heading above a product's options: "Choose an option" / "Choose a package". */
+  chooseLabel: 'option' | 'package';
   title: Localized;
   summary: Localized;
 }
@@ -90,6 +92,12 @@ export interface ProductConfig {
   facts: ProductFacts;
   /** At least one. A single option renders as a fixed price. */
   options: ProductOption[];
+  /**
+   * Most units of one option per order. Digital products are always 1.
+   * Services default to COMMERCE.maxLineQuantity; set 1 for scoped
+   * projects where buying several is almost certainly a mistake.
+   */
+  maxQuantity?: number;
   highlights: Localized<string[]>;
   curriculum?: CurriculumModule[];
   requirements?: Localized<string[]>;

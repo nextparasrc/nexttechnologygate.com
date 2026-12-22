@@ -52,6 +52,7 @@ export const SERVICES: ProductConfig[] = [
     },
     coverLabel: { en: 'Mobile Apps' },
     facts: { formats: ['source'] },
+    maxQuantity: 1,
     options: [
       {
         id: 'prototype',
@@ -100,6 +101,7 @@ export const SERVICES: ProductConfig[] = [
     },
     coverLabel: { en: 'Front-end' },
     facts: { formats: ['source'] },
+    maxQuantity: 1,
     options: [
       { id: 'landing', label: { en: 'Landing page' }, price: 90000, detail: { en: 'One responsive page · ~1 week' } },
       { id: 'website', label: { en: 'Marketing website' }, price: 240000, detail: { en: 'Up to 8 pages + CMS · 3–4 weeks' } },
@@ -131,6 +133,7 @@ export const SERVICES: ProductConfig[] = [
     },
     coverLabel: { en: 'Back-end' },
     facts: { formats: ['source'] },
+    maxQuantity: 1,
     options: [
       { id: 'integration', label: { en: 'Integration sprint' }, price: 120000, detail: { en: 'One third-party integration · ~1 week' } },
       { id: 'api-starter', label: { en: 'API starter' }, price: 150000, detail: { en: 'REST API + database, up to 10 endpoints · ~2 weeks' } },

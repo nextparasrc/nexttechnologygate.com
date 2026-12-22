@@ -13,10 +13,20 @@ import type {
 } from '../data/catalog/index.ts';
 import { COMMERCE, NUMBER_LOCALE } from '../data/commerce.ts';
 import type { Locale } from '../i18n/index.ts';
+import { createMinorUnitFormatter } from './price-format.ts';
 
 /** Localized value for `locale`, falling back to English. */
 export function text<T>(value: Localized<T>, locale: Locale): T {
   return (locale === 'en' ? undefined : value[locale]) ?? value.en;
+}
+
+/**
+ * `lang` attribute for product copy shown on a `locale` page: 'en' when
+ * the copy falls back to English, so assistive tech pronounces it
+ * correctly; undefined when it is genuinely in the page's language.
+ */
+export function fallbackLang(value: Localized<unknown>, locale: Locale): 'en' | undefined {
+  return locale !== 'en' && value[locale] === undefined ? 'en' : undefined;
 }
 
 // ------------------------------------------------------------- products
@@ -85,10 +95,12 @@ export function hasPriceRange(product: ProductConfig): boolean {
 
 /**
  * Most units of one product/option a cart line may hold. A digital
- * product is a licence to one copy, so buying two is always a mistake.
+ * product is a licence to one copy, so buying two is always a mistake;
+ * services use their configured limit or the store-wide one.
  */
 export function maxQuantity(product: ProductConfig): number {
-  return productKind(product) === 'digital' ? 1 : COMMERCE.maxLineQuantity;
+  if (productKind(product) === 'digital') return 1;
+  return product.maxQuantity ?? COMMERCE.maxLineQuantity;
 }
 
 /** Minor units per major unit for the store currency (100 for USD, 1 for JPY). */
@@ -97,19 +109,23 @@ export const MINOR_UNITS_PER_MAJOR =
   (new Intl.NumberFormat('en', { style: 'currency', currency: COMMERCE.currency }).resolvedOptions()
     .maximumFractionDigits ?? 2);
 
-const CURRENCY_FORMATTERS = new Map<Locale, Intl.NumberFormat>();
+const FRACTION_DIGITS = Math.round(Math.log10(MINOR_UNITS_PER_MAJOR));
 
-/** Formats integer minor units, e.g. 4999 → "$49.99" (en) / "$49,99" (tr). */
+/** Plain decimal string for machine-readable output, e.g. 4999 → "49.99". */
+export function decimalAmount(minor: number): string {
+  return (minor / MINOR_UNITS_PER_MAJOR).toFixed(FRACTION_DIGITS);
+}
+
+const PRICE_FORMATTERS = new Map<Locale, (minor: number) => string>();
+
+/** Formats integer minor units, e.g. 4999 → "$49.99", 190000 → "$1,900". */
 export function formatPrice(minor: number, locale: Locale): string {
-  let formatter = CURRENCY_FORMATTERS.get(locale);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(NUMBER_LOCALE[locale], {
-      style: 'currency',
-      currency: COMMERCE.currency,
-    });
-    CURRENCY_FORMATTERS.set(locale, formatter);
+  let format = PRICE_FORMATTERS.get(locale);
+  if (!format) {
+    format = createMinorUnitFormatter(NUMBER_LOCALE[locale], COMMERCE.currency, MINOR_UNITS_PER_MAJOR);
+    PRICE_FORMATTERS.set(locale, format);
   }
-  return formatter.format(minor / MINOR_UNITS_PER_MAJOR);
+  return format(minor);
 }
 
 /** Total lesson count across a course's curriculum, or 0. */

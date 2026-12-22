@@ -1,0 +1,260 @@
+---
+// /cart and /tr/cart. Lines are rendered in the browser from localStorage
+// + the embedded catalogue payload; this file provides the frame.
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogPayload from './CatalogPayload.astro';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].cart;
+const productsUrl = localisedPath('/products', locale);
+const checkoutUrl = localisedPath('/checkout', locale);
+---
+
+<BaseLayout title={s.title} active="cart" locale={locale}>
+  <CatalogPayload locale={locale} />
+  <section class="section section--tight">
+    <div class="container">
+      <div class="meta">{s.meta}</div>
+      <h1 class="cart__title" data-cart-heading data-labels={JSON.stringify(s.items)}>{s.empty}</h1>
+
+      <div class="shop-notice" data-cart-pruned hidden>{s.pruned}</div>
+
+      <div class="cart" data-cart hidden>
+        <div>
+          <ul class="lines" data-cart-lines></ul>
+          <a class="shop-link cart__continue" href={productsUrl}>{s.continue}</a>
+        </div>
+        <aside class="shop-panel">
+          <div class="shop-sum__row"><span>{s.subtotal}</span><span data-cart-subtotal></span></div>
+          <div class="shop-sum__row"><span>{s.taxes}</span><span>{s.taxesNote}</span></div>
+          <div class="shop-sum__row shop-sum__row--total"><span>{s.total}</span><span data-cart-total></span></div>
+          <a href={checkoutUrl} class="shop-btn shop-btn--block cart__checkout">
+            {s.checkout}
+            <span class="shop-btn__arrow">→</span>
+          </a>
+        </aside>
+      </div>
+
+      <div data-cart-empty>
+        <a href={productsUrl} class="shop-btn">
+          {s.emptyCta}
+          <span class="shop-btn__arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <template data-line-template>
+    <li class="line">
+      <a class="line__cover" data-cover tabindex="-1" aria-hidden="true"></a>
+      <div class="line__body">
+        <a class="line__title" data-title></a>
+        <div class="line__meta">
+          <span data-meta></span>
+          <button type="button" class="shop-textbtn" data-remove>{s.remove}</button>
+        </div>
+      </div>
+      <div data-qty></div>
+      <span class="shop-price line__price" data-price></span>
+    </li>
+  </template>
+
+  <template data-qty-template>
+    <span class="shop-qty">
+      <button type="button" data-step="-1" aria-label={s.decrease}>−</button>
+      <span data-value></span>
+      <button type="button" data-step="1" aria-label={s.increase}>+</button>
+    </span>
+  </template>
+
+  <template data-one-copy-template>
+    <span class="shop-tag">{s.oneCopy}</span>
+  </template>
+</BaseLayout>
+
+<style>
+  .cart__title {
+    font-size: clamp(34px, 4vw, 48px);
+    margin: 14px 0 32px;
+  }
+  .cart {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .cart[hidden] {
+    display: none;
+  }
+  [data-cart-pruned] {
+    margin-bottom: 24px;
+  }
+  .lines {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .cart__continue {
+    display: inline-block;
+    margin-top: 22px;
+    font-size: 14px;
+  }
+  .cart__checkout {
+    margin-top: 18px;
+  }
+  @media (max-width: 860px) {
+    .cart {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Lines are created from <template>, so these styles must be global. */
+  :global(.line) {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr) auto auto;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  :global(.line__cover) {
+    display: block;
+  }
+  :global(.line__title) {
+    font-family: var(--serif);
+    font-size: 17.5px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  :global(.line__title:hover) {
+    color: var(--accent-hover);
+  }
+  :global(.line__meta) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  :global(.line__price) {
+    min-width: 92px;
+    text-align: right;
+  }
+  @media (max-width: 560px) {
+    :global(.line) {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 12px 16px;
+    }
+    :global(.line [data-qty]) {
+      grid-column: 2;
+    }
+    :global(.line__price) {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  import { createPriceFormatter, readClientCatalog } from '../../lib/client-catalog';
+  import { cartTotal, onCartChange, reconcileCart, removeFromCart, setQuantity } from '../../lib/cart-client';
+  import { plural, type Plural } from '../../i18n/plural';
+
+  const catalog = readClientCatalog();
+  const root = document.querySelector<HTMLElement>('[data-cart]');
+  if (catalog && root) {
+    const price = createPriceFormatter(catalog);
+    const heading = document.querySelector<HTMLElement>('[data-cart-heading]')!;
+    const emptyHeading = heading.textContent ?? '';
+    const labels = JSON.parse(heading.dataset.labels ?? '{}') as Plural;
+    const list = root.querySelector<HTMLElement>('[data-cart-lines]')!;
+    const empty = document.querySelector<HTMLElement>('[data-cart-empty]')!;
+    const prunedNotice = document.querySelector<HTMLElement>('[data-cart-pruned]')!;
+    const lineTpl = document.querySelector<HTMLTemplateElement>('[data-line-template]')!;
+    const qtyTpl = document.querySelector<HTMLTemplateElement>('[data-qty-template]')!;
+    const copyTpl = document.querySelector<HTMLTemplateElement>('[data-one-copy-template]')!;
+
+    function cover(image: string | null, tone: string): HTMLElement {
+      const el = document.createElement('span');
+      if (image) {
+        el.className = 'shop-cover';
+        const img = document.createElement('img');
+        img.src = image;
+        img.alt = '';
+        img.loading = 'lazy';
+        el.append(img);
+      } else {
+        el.className = `shop-cover shop-cover--generated shop-cover--mini tone-${tone}`;
+      }
+      return el;
+    }
+
+    function render() {
+      const { lines, pruned } = reconcileCart();
+      if (pruned) prunedNotice.hidden = false;
+      const count = lines.reduce((n, l) => n + l.quantity, 0);
+
+      list.replaceChildren(
+        ...lines.map((line) => {
+          const product = catalog!.products[line.productId]!;
+          const option = product.options[line.optionId]!;
+          const li = (lineTpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+
+          const coverLink = li.querySelector<HTMLAnchorElement>('[data-cover]')!;
+          coverLink.href = product.url;
+          coverLink.append(cover(product.image, product.tone));
+
+          const title = li.querySelector<HTMLAnchorElement>('[data-title]')!;
+          title.href = product.url;
+          title.textContent = product.title;
+
+          const single = Object.keys(product.options).length === 1;
+          li.querySelector('[data-meta]')!.textContent = single
+            ? product.formatSummary
+            : [option.label, option.detail].filter(Boolean).join(' · ');
+
+          li.querySelector('[data-remove]')!.addEventListener('click', () =>
+            removeFromCart(line.productId, line.optionId),
+          );
+
+          const qtySlot = li.querySelector<HTMLElement>('[data-qty]')!;
+          if (product.maxQuantity > 1) {
+            const qty = (qtyTpl.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+            qty.querySelector('[data-value]')!.textContent = String(line.quantity);
+            qty.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+              const next = line.quantity + Number(button.dataset.step);
+              button.disabled = next < 1 || next > product.maxQuantity;
+              button.addEventListener('click', () =>
+                setQuantity(line.productId, line.optionId, next, product.maxQuantity),
+              );
+            });
+            qtySlot.append(qty);
+          } else if (product.kind === 'digital') {
+            qtySlot.append(copyTpl.content.cloneNode(true));
+          }
+
+          li.querySelector('[data-price]')!.textContent = price(option.price * line.quantity);
+          return li;
+        }),
+      );
+
+      const total = price(cartTotal(lines, catalog!));
+      root!.querySelector('[data-cart-subtotal]')!.textContent = total;
+      root!.querySelector('[data-cart-total]')!.textContent = total;
+      heading.textContent = count > 0 ? plural(labels, count) : emptyHeading;
+      root!.hidden = lines.length === 0;
+      empty.hidden = lines.length > 0;
+    }
+
+    render();
+    onCartChange(render);
+  }
+</script>
