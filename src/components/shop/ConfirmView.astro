@@ -1,0 +1,160 @@
+---
+// /checkout/confirm and /tr/checkout/confirm. Opened from the
+// verification email: the token is in the URL fragment (#token=…), which
+// is never sent to any server. Confirmation requires pressing the
+// button, so automated link scanners can't confirm an order.
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMMERCE } from '../../data/commerce';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+import { VERIFY_API_PATH } from '../../lib/order-contract';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].confirm;
+const cartUrl = localisedPath('/cart', locale);
+const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEmail), working: s.working, redirecting: s.redirecting };
+---
+
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
+  <section class="section section--tight">
+    <div class="container confirm" data-confirm data-endpoint={VERIFY_API_PATH} data-messages={JSON.stringify(messages)}>
+      <div data-state="ready">
+        <div class="meta">{s.meta}</div>
+        <h1 class="confirm__title">{s.headline}</h1>
+        <p class="confirm__body">{s.body}</p>
+        <button type="button" class="shop-btn" data-confirm-button>
+          {s.button}
+          <span class="shop-btn__arrow">→</span>
+        </button>
+        <p class="shop-status" role="status" aria-live="polite" data-tone="error" data-confirm-status></p>
+        <noscript><p class="shop-status" data-tone="error">{s.noscript}</p></noscript>
+      </div>
+
+      <div class="shop-notice shop-notice--success confirm__panel" data-state="success" hidden tabindex="-1">
+        <div class="meta confirm__meta-success">{s.successMeta}</div>
+        <h1 class="confirm__title">{s.successTitle}</h1>
+        <p>{s.successBody}</p>
+        <p class="confirm__ref">{s.reference}: <span class="mono" data-confirm-ref></span></p>
+      </div>
+
+      <div class="shop-notice shop-notice--success confirm__panel" data-state="paid" hidden tabindex="-1">
+        <h1 class="confirm__title">{s.paidTitle}</h1>
+        <p>{s.paidBody}</p>
+        <p class="confirm__ref">{s.reference}: <span class="mono" data-confirm-paid-ref></span></p>
+      </div>
+
+      <div class="shop-notice confirm__panel" data-state="expired" hidden tabindex="-1">
+        <h1 class="confirm__title">{s.expiredTitle}</h1>
+        <p>{s.expiredBody}</p>
+        <a href={cartUrl} class="shop-btn shop-btn--sm confirm__cta">{s.restart}</a>
+      </div>
+
+      <div class="shop-notice confirm__panel" data-state="invalid" hidden tabindex="-1">
+        <h1 class="confirm__title">{s.invalidTitle}</h1>
+        <p>{s.invalidBody}</p>
+        <a href={cartUrl} class="shop-btn shop-btn--sm confirm__cta">{s.restart}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .confirm {
+    max-width: 720px;
+  }
+  .confirm__title {
+    font-size: clamp(32px, 4vw, 44px);
+    margin: 14px 0 18px;
+  }
+  .confirm__body {
+    margin-bottom: 28px;
+  }
+  .confirm__panel {
+    padding: 28px;
+  }
+  .confirm__panel p {
+    color: var(--text-mute);
+  }
+  .confirm__meta-success {
+    color: rgb(var(--glow-green));
+  }
+  .confirm__ref {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .confirm__cta {
+    margin-top: 20px;
+  }
+</style>
+
+<script>
+  import { clearCart } from '../../lib/cart-client';
+  import type { VerifyEmailResponse } from '../../lib/order-contract';
+
+  const root = document.querySelector<HTMLElement>('[data-confirm]');
+  if (root) {
+    const messages = JSON.parse(root.dataset.messages ?? '{}') as Record<string, string>;
+    const button = root.querySelector<HTMLButtonElement>('[data-confirm-button]')!;
+    const status = root.querySelector<HTMLElement>('[data-confirm-status]')!;
+    const buttonLabel = button.innerHTML;
+
+    // Read the token once, then drop it from the address bar and history.
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+
+    const show = (state: 'ready' | 'success' | 'paid' | 'expired' | 'invalid') => {
+      root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
+      if (state !== 'ready') root.querySelector<HTMLElement>(`[data-state="${state}"]`)?.focus();
+    };
+
+    if (!token) show('invalid');
+
+    button.addEventListener('click', async () => {
+      if (!token || button.disabled) return;
+      button.disabled = true;
+      button.textContent = messages.working ?? '';
+      status.textContent = '';
+      try {
+        const response = await fetch(root.dataset.endpoint!, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ token }),
+          credentials: 'same-origin',
+          signal: AbortSignal.timeout(20_000),
+        });
+        const data = (await response.json().catch(() => null)) as VerifyEmailResponse | null;
+        if (data?.ok && data.next === 'payment') {
+          // Hosted payment page (live mode). Keep the button disabled while leaving.
+          button.textContent = messages.redirecting ?? '';
+          clearCart();
+          window.location.assign(data.url);
+          return;
+        }
+        if (data?.ok && data.next === 'paid') {
+          root.querySelector('[data-confirm-paid-ref]')!.textContent = data.orderRef;
+          clearCart();
+          show('paid');
+          return;
+        }
+        if (data?.ok) {
+          root.querySelector('[data-confirm-ref]')!.textContent = data.orderRef;
+          clearCart();
+          show('success');
+          return;
+        }
+        if (data?.error === 'expired') return show('expired');
+        if (data?.error === 'invalid') return show('invalid');
+        status.textContent = data?.error === 'rate_limited' ? (messages.rateLimited ?? '') : (messages.error ?? '');
+      } catch {
+        status.textContent = messages.error ?? '';
+      }
+      button.disabled = false;
+      button.innerHTML = buttonLabel;
+    });
+  }
+</script>

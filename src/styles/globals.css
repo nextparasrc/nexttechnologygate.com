@@ -257,6 +257,8 @@ em {
   --glow-blue: 59, 130, 246;
   --glow-green: 34, 211, 166;
   --glow-purple: 139, 92, 246;
+  /* Shop-only accent for the fourth category tone. */
+  --glow-amber: 245, 180, 80;
 
   /* Ambient glow position — updated by JS on mouse move. Values are
      percentages of the viewport width/height. Start on the upper-
@@ -381,6 +383,13 @@ footer.foot {
     transparent 70%
   );
 }
+
+/* Product-category tones (shop covers, nav, home). Each sets a primary
+   and a secondary glow colour as --c / --c2 for the element to use. */
+.tone-blue { --c: var(--glow-blue); --c2: var(--glow-green); }
+.tone-green { --c: var(--glow-green); --c2: var(--glow-blue); }
+.tone-purple { --c: var(--glow-purple); --c2: var(--glow-blue); }
+.tone-amber { --c: var(--glow-amber); --c2: var(--glow-purple); }
 
 /* Ambient page glow — a single very-subtle glow anchored to the top
    of the viewport. Persists across scroll thanks to `fixed`, so

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeProducts from '../../components/shop/HomeProducts.astro';
 ---
 
 <BaseLayout
@@ -25,7 +26,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <p>
             Mevcut ürünümüz <a href="/tr/nextlife" class="link">NextLife AI</a>
             — kompulsif davranışlarla mücadele edenler için bir arkadaş.
-            Yolda başka ürünler de var.
+            Ayrıca <a href="/tr/products" class="link">kurslar, dijital ürünler
+            ve geliştirme hizmetleri</a> sunuyoruz.
           </p>
         </div>
         <div class="hero__ctas">
@@ -73,6 +75,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
     </div>
   </section>
+
+  <HomeProducts locale="tr" />
 
   <section class="section section--tight">
     <div class="container">

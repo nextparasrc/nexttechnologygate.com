@@ -1,0 +1,151 @@
+---
+// /products and /tr/products. Categories without active products are
+// skipped automatically (see visibleCategories()).
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from './ProductCard.astro';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import type { Locale } from '../../i18n';
+import { productsInCategory, text, visibleCategories } from '../../lib/catalog';
+import { findImage } from '../../lib/images';
+import { IMAGE_SLOTS } from '../../data/image-prompts';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].catalogue;
+const sections = visibleCategories().map((category) => ({
+  category,
+  anchor: `category-${category.id}`,
+  products: productsInCategory(category.id),
+}));
+const ogImage = findImage('page', 'og-products') ?? undefined;
+---
+
+<BaseLayout title={s.title} description={s.metaDescription} active="products" locale={locale} ogImage={ogImage}
+  ogImageSize={ogImage ? { width: IMAGE_SLOTS.page.width, height: IMAGE_SLOTS.page.height } : undefined}>
+  <section class="section section--tight">
+    <div class="container">
+      <div class="hero">
+        <div class="meta">{s.meta}</div>
+        <h1 class="hero__title">
+          {s.headline}
+          <span class="serif" style="font-style: italic;">{s.headlineEmphasis}</span>
+        </h1>
+        <p class="hero__lede">{s.lede}</p>
+      </div>
+      <nav class="chips" aria-label={s.meta}>
+        {
+          sections.map(({ category, anchor }) => (
+            <a href={`#${anchor}`} class="chip">
+              {text(category.title, locale)}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+
+  {
+    sections.map(({ category, anchor, products }, index) => (
+      <section class="section section--tight catalog-section" id={anchor} aria-labelledby={`${anchor}-title`}>
+        <div class="container">
+          <header class="catalog-section__head">
+            <div>
+              <div class="meta">
+                {String(index + 1).padStart(2, '0')} · {s.kindLabel[category.kind]}
+              </div>
+              <h2 class="catalog-section__title" id={`${anchor}-title`}>
+                {text(category.title, locale)}
+              </h2>
+              <p class="catalog-section__summary">{text(category.summary, locale)}</p>
+            </div>
+            <span class="shop-tag">{s.sectionNote[category.kind]}</span>
+          </header>
+          <div class="grid">
+            {products.map((product) => (
+              <ProductCard product={product} locale={locale} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 860px;
+    padding-block: clamp(16px, 4vw, 48px) 8px;
+  }
+  .hero__title {
+    margin: 18px 0 24px;
+  }
+  .hero__lede {
+    max-width: 62ch;
+    font-size: 17.5px;
+    line-height: 1.7;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+  }
+  .chip {
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    color: var(--text-mute);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .chip:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .catalog-section {
+    scroll-margin-top: 24px;
+    padding-top: 24px;
+  }
+  .catalog-section__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .catalog-section__title {
+    font-size: clamp(26px, 2.6vw, 32px);
+    margin-top: 10px;
+  }
+  .catalog-section__summary {
+    font-size: 15px;
+    margin-top: 8px;
+    max-width: 60ch;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .catalog-section__head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

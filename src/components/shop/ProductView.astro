@@ -1,0 +1,624 @@
+---
+// /products/[slug] and /tr/products/[slug].
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCover from './ProductCover.astro';
+import { COMMERCE, NUMBER_LOCALE } from '../../data/commerce';
+import type { ProductConfig } from '../../data/catalog';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+import {
+  MINOR_UNITS_PER_MAJOR,
+  decimalAmount,
+  defaultOption,
+  fallbackLang,
+  formatPrice,
+  getCategory,
+  lessonCount,
+  maxQuantity,
+  priceRange,
+  productKind,
+  text,
+} from '../../lib/catalog';
+import { productImage } from '../../lib/images';
+import { IMAGE_SLOTS } from '../../data/image-prompts';
+import { productUrl } from '../../lib/shop-view';
+
+export interface Props {
+  product: ProductConfig;
+  locale: Locale;
+}
+
+const { product, locale } = Astro.props;
+const s = SHOP_STRINGS[locale].product;
+const category = getCategory(product.category);
+const kind = productKind(product);
+const max = maxQuantity(product);
+const first = defaultOption(product);
+const hasChoice = product.options.length > 1;
+const lessons = lessonCount(product);
+const title = text(product.title, locale);
+const contentLang = fallbackLang(product.title, locale);
+const subtitle = text(product.subtitle, locale);
+const paths = {
+  products: localisedPath('/products', locale),
+  category: `${localisedPath('/products', locale)}#category-${category.id}`,
+  cart: localisedPath('/cart', locale),
+  checkout: localisedPath('/checkout', locale),
+  salesTerms: localisedPath('/sales-terms', locale),
+};
+
+const facts = [
+  product.facts.level && { label: s.facts.level, value: s.levels[product.facts.level] },
+  product.facts.formats?.length && {
+    label: s.facts.format,
+    value: product.facts.formats.map((f) => s.formats[f]).join(' · '),
+  },
+  product.facts.pages && { label: s.facts.length, value: s.pages(product.facts.pages) },
+  product.facts.contentLanguage && { label: s.facts.language, value: s.languages[product.facts.contentLanguage] },
+].filter((f): f is { label: string; value: string } => Boolean(f));
+
+// Structured data so search engines can show price and availability.
+const { min, max: maxPrice } = priceRange(product);
+const canonical = new URL(productUrl(product.slug, locale), Astro.site).toString();
+const image = productImage(product);
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: title,
+  description: subtitle,
+  category: text(category.title, locale),
+  sku: product.id,
+  url: canonical,
+  ...(image ? { image: new URL(image, Astro.site).toString() } : {}),
+  brand: { '@type': 'Organization', name: 'Next Technology Gate' },
+  offers:
+    min === maxPrice
+      ? {
+          '@type': 'Offer',
+          price: decimalAmount(min),
+          priceCurrency: COMMERCE.currency,
+          availability: 'https://schema.org/InStock',
+          url: canonical,
+        }
+      : {
+          '@type': 'AggregateOffer',
+          lowPrice: decimalAmount(min),
+          highPrice: decimalAmount(maxPrice),
+          offerCount: product.options.length,
+          priceCurrency: COMMERCE.currency,
+          availability: 'https://schema.org/InStock',
+        },
+};
+const formId = `buy-${product.id}`;
+---
+
+<BaseLayout
+  title={`${title} · Next Technology Gate`}
+  description={subtitle}
+  active="products"
+  locale={locale}
+  ogImage={image ?? undefined}
+  ogImageSize={image ? { width: IMAGE_SLOTS.product.width, height: IMAGE_SLOTS.product.height } : undefined}
+  jsonLd={[productSchema]}
+>
+  <section class="section section--tight">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={paths.products}>{s.breadcrumbRoot}</a>
+        <span aria-hidden="true">/</span>
+        <a href={paths.category}>{text(category.title, locale)}</a>
+      </nav>
+
+      <div class="pd">
+        <div class="pd__head" lang={contentLang}>
+          <h1 class="pd__title">{title}</h1>
+          <p class="pd__subtitle">{subtitle}</p>
+          {
+            facts.length > 0 && (
+              <dl class="facts">
+                {facts.map((f) => (
+                  <div>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )
+          }
+        </div>
+
+        <div class="pd__body" lang={contentLang}>
+          <section class="block">
+            <h2>{category.highlightsLabel === 'learn' ? s.learn : s.included}</h2>
+            <ul class="ticks">{text(product.highlights, locale).map((h) => <li>{h}</li>)}</ul>
+          </section>
+
+          {
+            product.curriculum && product.curriculum.length > 0 && (
+              <section class="block">
+                <h2>
+                  {s.curriculum}
+                  <span class="block__aside">{s.curriculumSummary(product.curriculum.length, lessons)}</span>
+                </h2>
+                <ol class="modules">
+                  {product.curriculum.map((m, i) => (
+                    <li>
+                      <span>
+                        <span class="modules__num">{String(i + 1).padStart(2, '0')}</span>
+                        {text(m.title, locale)}
+                      </span>
+                      <span class="modules__count">{s.lessons(m.lessons)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
+          {
+            kind === 'service' && (
+              <section class="block">
+                <h2>{s.howItWorks}</h2>
+                <ol class="modules">
+                  {s.howItWorksSteps.map((step, i) => (
+                    <li>
+                      <span>
+                        <span class="modules__num">{i + 1}</span>
+                        {step}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
+          {
+            product.requirements && (
+              <section class="block">
+                <h2>{s.requirements}</h2>
+                <ul class="plain">{text(product.requirements, locale).map((r) => <li>{r}</li>)}</ul>
+              </section>
+            )
+          }
+
+          <section class="block prose">
+            <h2>{s.description}</h2>
+            {text(product.description, locale).map((p) => <p>{p}</p>)}
+          </section>
+
+          {
+            product.audience && (
+              <section class="block">
+                <h2>{s.audience}</h2>
+                <ul class="plain">{text(product.audience, locale).map((a) => <li>{a}</li>)}</ul>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="pd__aside">
+          <div class="shop-panel buy">
+            <ProductCover product={product} locale={locale} eager />
+
+            <form
+              id={formId}
+              class="buy__form"
+              data-buy-form
+              data-product={product.id}
+              data-kind={kind}
+              data-max={max}
+              data-cart-url={paths.cart}
+              data-checkout-url={paths.checkout}
+              data-number-locale={NUMBER_LOCALE[locale]}
+              data-currency={COMMERCE.currency}
+              data-minor={MINOR_UNITS_PER_MAJOR}
+              data-label-added={s.added}
+              data-label-in-cart={s.inCart}
+              data-label-view-cart={s.viewCart}
+              data-label-max={s.maxReached(max)}
+            >
+              {
+                hasChoice ? (
+                  <fieldset class="shop-options">
+                    <legend class="shop-legend">{s.choose[category.chooseLabel]}</legend>
+                    {product.options.map((o) => (
+                      <label class="shop-opt">
+                        <input
+                          type="radio"
+                          name="option"
+                          value={o.id}
+                          data-price={o.price}
+                          data-label={text(o.label, locale)}
+                          checked={o === first}
+                        />
+                        <span class="shop-opt__body">
+                          <span class="shop-opt__label">{text(o.label, locale)}</span>
+                          {o.detail && <span class="shop-opt__detail">{text(o.detail, locale)}</span>}
+                        </span>
+                        <span class="shop-opt__price">{formatPrice(o.price, locale)}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                ) : (
+                  <input type="hidden" name="option" value={first.id} data-price={first.price} />
+                )
+              }
+
+              <div class="buy__row">
+                {
+                  max > 1 ? (
+                    <div class="buy__qty">
+                      <label class="shop-tag" for={`${formId}-qty`}>
+                        {s.quantity}
+                      </label>
+                      <span class="shop-qty">
+                        <button type="button" data-step="-1" aria-label="−1">−</button>
+                        <input
+                          id={`${formId}-qty`}
+                          type="number"
+                          name="quantity"
+                          value="1"
+                          min="1"
+                          max={max}
+                          inputmode="numeric"
+                        />
+                        <button type="button" data-step="1" aria-label="+1">+</button>
+                      </span>
+                    </div>
+                  ) : (
+                    <span class="shop-tag">{s.oneTime}</span>
+                  )
+                }
+                <span class="shop-price buy__total" data-total>{formatPrice(first.price, locale)}</span>
+              </div>
+
+              <div class="buy__actions">
+                <button type="submit" name="intent" value="add" class="shop-btn shop-btn--block" data-add-label>
+                  {s.addToCart}
+                </button>
+                <button type="submit" name="intent" value="buy" class="shop-btn shop-btn--ghost shop-btn--block">
+                  {s.buyNow}
+                </button>
+              </div>
+              <div class="shop-status" role="status" aria-live="polite" data-status></div>
+              <noscript><p class="shop-status" data-tone="error">{s.noscript}</p></noscript>
+            </form>
+
+            <ul class="shop-assure">{s.assurance[kind].map((a) => <li>{a}</li>)}</ul>
+            <p class="buy__terms">
+              <a class="shop-link" href={paths.salesTerms}>{s.deliveryTerms}</a>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile: price + add button stay reachable while reading. -->
+  <div class="stickybar" aria-hidden="true">
+    <span class="stickybar__info">
+      {hasChoice && <span class="stickybar__option" data-selected-label>{text(first.label, locale)}</span>}
+      <span class="shop-price" data-total>{formatPrice(first.price, locale)}</span>
+    </span>
+    <button type="submit" form={formId} name="intent" value="add" class="shop-btn shop-btn--sm" tabindex="-1">
+      {s.addToCart}
+    </button>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+  }
+  .crumbs a {
+    color: var(--text-mute);
+  }
+  .crumbs a:hover {
+    color: var(--text);
+  }
+
+  /* Desktop: head + body on the left, buy panel sticky on the right.
+     Mobile: head → buy panel → body, so options are seen before the
+     long-form copy (and before the sticky bar can add anything). */
+  .pd {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    grid-template-areas:
+      'head aside'
+      'body aside';
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+    align-items: start;
+  }
+  .pd__head {
+    grid-area: head;
+  }
+  .pd__body {
+    grid-area: body;
+  }
+  .pd__title {
+    font-size: clamp(36px, 4.4vw, 54px);
+    line-height: 1.05;
+  }
+  .pd__subtitle {
+    font-size: 18px;
+    line-height: 1.65;
+    margin-top: 18px;
+    max-width: 60ch;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin-top: 22px;
+    font-size: 13.5px;
+  }
+  .facts div {
+    display: flex;
+    gap: 8px;
+  }
+  .facts dt {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .facts dd {
+    margin: 0;
+    color: var(--text-mute);
+  }
+
+  .block {
+    border-top: 1px solid var(--rule);
+    padding-top: 28px;
+    margin-top: 36px;
+  }
+  .block h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .block__aside {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+  .block p {
+    font-size: 16px;
+  }
+
+  .ticks {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 32px;
+  }
+  .ticks li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-mute);
+  }
+  .ticks li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .modules {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .modules li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--text);
+  }
+  .modules__num {
+    color: rgba(var(--glow-blue), 0.75);
+    margin-right: 12px;
+    font-variant-numeric: oldstyle-nums;
+  }
+  .modules__count {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .plain {
+    padding-left: 20px;
+    color: var(--text-mute);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .pd__aside {
+    grid-area: aside;
+    position: sticky;
+    top: 24px;
+  }
+  .buy {
+    display: grid;
+    gap: 18px;
+  }
+  .buy__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .buy__qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .buy__total {
+    font-size: 30px;
+  }
+  .buy__actions {
+    display: grid;
+    gap: 8px;
+  }
+  .buy__terms {
+    font-size: 12.5px;
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+  }
+
+  .stickybar {
+    display: none;
+  }
+  .stickybar__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .stickybar__option {
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 900px) {
+    .pd {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'aside' 'body';
+      grid-template-rows: auto;
+      row-gap: 32px;
+    }
+    .pd__aside {
+      position: static;
+    }
+    .ticks {
+      grid-template-columns: 1fr;
+    }
+    .stickybar {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 12px clamp(20px, 5vw, 40px);
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--rule-strong);
+    }
+  }
+</style>
+
+<script>
+  import { addToCart, findLine, onCartChange } from '../../lib/cart-client';
+  import { createMinorUnitFormatter } from '../../lib/price-format';
+
+  const form = document.querySelector<HTMLFormElement>('[data-buy-form]');
+  if (form) {
+    const d = form.dataset;
+    const productId = d.product!;
+    const max = Number(d.max) || 1;
+    const isDigital = d.kind === 'digital';
+    const format = createMinorUnitFormatter(d.numberLocale!, d.currency!, Number(d.minor) || 100);
+    const qtyInput = form.querySelector<HTMLInputElement>('input[name="quantity"]');
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const addLabel = form.querySelector<HTMLElement>('[data-add-label]');
+    const totals = document.querySelectorAll<HTMLElement>('[data-total]');
+    const selectedLabel = document.querySelector<HTMLElement>('[data-selected-label]');
+
+    const selectedOption = (): HTMLInputElement | null =>
+      form.querySelector<HTMLInputElement>('input[name="option"]:checked') ??
+      form.querySelector<HTMLInputElement>('input[name="option"][type="hidden"]');
+
+    const quantity = (): number => {
+      if (!qtyInput) return 1;
+      const n = Math.floor(Number(qtyInput.value));
+      return Number.isFinite(n) ? Math.min(Math.max(n, 1), max) : 1;
+    };
+
+    const render = () => {
+      const option = selectedOption();
+      const price = Number(option?.dataset.price) || 0;
+      const total = format(price * quantity());
+      totals.forEach((el) => (el.textContent = total));
+      if (selectedLabel && option?.dataset.label) selectedLabel.textContent = option.dataset.label;
+      if (isDigital && addLabel && option) {
+        addLabel.textContent = findLine(productId, option.value) ? `✓ ${d.labelInCart}` : addLabel.dataset.original!;
+      }
+    };
+
+    const setStatus = (message: string, tone: 'success' | 'error' | 'info', link = false) => {
+      status.textContent = message;
+      status.dataset.tone = tone;
+      if (link) {
+        status.append(' · ');
+        const a = document.createElement('a');
+        a.href = d.cartUrl!;
+        a.textContent = d.labelViewCart!;
+        status.append(a);
+      }
+    };
+
+    if (addLabel) addLabel.dataset.original = addLabel.textContent ?? '';
+
+    form.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!qtyInput) return;
+        qtyInput.value = String(Math.min(Math.max(quantity() + Number(button.dataset.step), 1), max));
+        render();
+      });
+    });
+    qtyInput?.addEventListener('input', render);
+    qtyInput?.addEventListener('blur', () => {
+      if (qtyInput) qtyInput.value = String(quantity());
+    });
+    form.addEventListener('change', render);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const option = selectedOption();
+      if (!option) return;
+      const submitter = (event as SubmitEvent).submitter as HTMLButtonElement | null;
+      const intent = submitter?.value === 'buy' ? 'buy' : 'add';
+      const alreadyIn = isDigital && findLine(productId, option.value);
+
+      if (!alreadyIn) {
+        const result = addToCart(productId, option.value, quantity(), max);
+        if (result.capped) {
+          setStatus(d.labelMax!, 'error', true);
+          return; // don't jump to checkout with a different quantity than asked for
+        }
+      }
+      if (intent === 'buy') {
+        window.location.href = d.checkoutUrl!;
+        return;
+      }
+      setStatus(alreadyIn ? d.labelInCart! : d.labelAdded!, 'success', true);
+    });
+
+    render();
+    onCartChange(render);
+  }
+</script>

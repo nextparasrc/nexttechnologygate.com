@@ -37,8 +37,17 @@ export function localisedPath(pathname: string, locale: Locale): string {
  * instead of a 404. Update as new TR pages ship.
  */
 const TRANSLATED_PATHS: Record<Locale, Set<string>> = {
-  en: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/cookies']),
-  tr: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms']),
+  en: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  tr: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+};
+
+/**
+ * Path prefixes whose every page exists in both locales (product pages
+ * are generated for EN and TR from the same catalogue).
+ */
+const TRANSLATED_PREFIXES: Record<Locale, string[]> = {
+  en: ['/products/'],
+  tr: ['/products/'],
 };
 
 /**
@@ -49,7 +58,10 @@ const TRANSLATED_PATHS: Record<Locale, Set<string>> = {
 export function alternateHref(pathname: string, targetLocale: Locale): string {
   const stripped = pathname.replace(/^\/tr(?=\/|$)/, '') || '/';
   const stripNoTrail = stripped.length > 1 ? stripped.replace(/\/$/, '') : stripped;
-  if (TRANSLATED_PATHS[targetLocale].has(stripNoTrail)) {
+  if (
+    TRANSLATED_PATHS[targetLocale].has(stripNoTrail) ||
+    TRANSLATED_PREFIXES[targetLocale].some((prefix) => stripNoTrail.startsWith(prefix))
+  ) {
     return localisedPath(pathname, targetLocale);
   }
   return targetLocale === 'tr' ? '/tr/' : '/';
@@ -65,7 +77,6 @@ interface Strings {
   nav: {
     products: string;
     productsCaption: string;
-    productsMore: string;
     about: string;
     company: string;
     contact: string;
@@ -106,7 +117,6 @@ export const STRINGS: Record<Locale, Strings> = {
     nav: {
       products: 'Our Products',
       productsCaption: 'A companion for gambling and betting recovery',
-      productsMore: 'More products are on the way.',
       about: 'About',
       company: 'Company',
       contact: 'Contact',
@@ -146,7 +156,6 @@ export const STRINGS: Record<Locale, Strings> = {
     nav: {
       products: 'Ürünlerimiz',
       productsCaption: 'Kumar ve bahis iyileşme sürecinde yol arkadaşı',
-      productsMore: 'Yolda yeni ürünler var.',
       about: 'Hakkımızda',
       company: 'Şirket',
       contact: 'İletişim',

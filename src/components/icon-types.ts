@@ -18,4 +18,11 @@ export type IconName =
   | 'apple'
   | 'play'
   | 'lock'
-  | 'globe';
+  | 'globe'
+  | 'book'
+  | 'package'
+  | 'video'
+  | 'code'
+  | 'cart'
+  | 'check'
+  | 'download';

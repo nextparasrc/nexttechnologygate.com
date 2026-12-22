@@ -1,0 +1,153 @@
+---
+// "Products & Services" section on the home page (EN + TR). Categories
+// and counts come from the catalogue config.
+import Icon from '../Icon.astro';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+import { productsInCategory, text, visibleCategories } from '../../lib/catalog';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].home;
+const productsHref = localisedPath('/products', locale);
+const categories = visibleCategories().map((c) => ({
+  ...c,
+  href: `${productsHref}#category-${c.id}`,
+  count: productsInCategory(c.id).length,
+}));
+---
+
+<section class="section section--tight" aria-labelledby="home-products-title">
+  <div class="container">
+    <div class="split">
+      <div class="split__aside">
+        <div class="meta">{s.meta}</div>
+      </div>
+      <div class="split__main">
+        <h2 class="hp__title" id="home-products-title">{s.headline}</h2>
+        <p class="hp__lede">{s.lede}</p>
+      </div>
+    </div>
+    <ul class="cats">
+      {
+        categories.map((c) => (
+          <li>
+            <a href={c.href} class={`cat tone-${c.tone}`}>
+              <span class="cat__icon" aria-hidden="true">
+                <Icon name={c.icon} size={18} />
+              </span>
+              <span class="cat__title">{text(c.title, locale)}</span>
+              <span class="cat__summary">{text(c.summary, locale)}</span>
+              <span class="cat__count">{s.count(c.count, c.kind)} →</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={productsHref} class="hp__all">
+      {s.browseAll}
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 56px;
+  }
+  .split__aside .meta {
+    padding-top: 8px;
+  }
+  @media (max-width: 820px) {
+    .split {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  .hp__title {
+    margin-bottom: 14px;
+  }
+  .hp__lede {
+    max-width: 62ch;
+  }
+  /* Cell borders (not a gap-coloured background) so a short last row
+     leaves clean empty space instead of a grey block. */
+  .cats {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    margin-top: 40px;
+    border-top: 1px solid var(--rule);
+    border-left: 1px solid var(--rule);
+  }
+  .cats li {
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .cat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-height: 210px;
+    padding: 22px 20px;
+    background: var(--bg);
+    transition: background 0.18s ease;
+  }
+  .cat:hover {
+    background: var(--bg-elevated);
+  }
+  .cat__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: rgb(var(--c));
+    background: rgba(var(--c), 0.1);
+    border: 1.5px solid rgba(var(--c), 0.3);
+  }
+  .cat__title {
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .cat__summary {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-mute);
+  }
+  .cat__count {
+    margin-top: auto;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .hp__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .hp__all:hover {
+    background: transparent;
+    color: var(--text);
+  }
+</style>

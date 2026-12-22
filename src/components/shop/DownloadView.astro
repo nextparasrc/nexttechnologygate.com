@@ -1,0 +1,191 @@
+---
+// /download: opened from the delivery email (#token=… in the fragment).
+// Pressing Download claims one use and receives a short-lived, single-use
+// file URL. Link scanners never press the button.
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMMERCE } from '../../data/commerce';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import type { Locale } from '../../i18n';
+import { DOWNLOAD_CLAIM_PATH, DOWNLOAD_RESEND_PATH } from '../../lib/download-contract';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].download;
+const messages = {
+  working: s.working,
+  started: s.started,
+  remaining: s.remaining,
+  resending: s.resending,
+  resent: s.resent,
+  tooSoon: s.tooSoon,
+  limit: s.limit,
+  rateLimited: s.rateLimited,
+  error: s.error(COMMERCE.ordersEmail),
+};
+---
+
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
+  <section class="section section--tight">
+    <div
+      class="container dl"
+      data-download
+      data-claim={DOWNLOAD_CLAIM_PATH}
+      data-resend={DOWNLOAD_RESEND_PATH}
+      data-messages={JSON.stringify(messages)}
+    >
+      <div data-state="ready">
+        <div class="meta">{s.meta}</div>
+        <h1 class="dl__title">{s.headline}</h1>
+        <p class="dl__body">{s.body}</p>
+        <button type="button" class="shop-btn" data-download-button>
+          {s.button}
+          <span class="shop-btn__arrow">↓</span>
+        </button>
+        <p class="shop-status" role="status" aria-live="polite" data-download-status></p>
+        <noscript><p class="shop-status" data-tone="error">{s.noscript}</p></noscript>
+      </div>
+
+      {
+        (
+          [
+            ['expired', s.expiredTitle, s.expiredBody, true],
+            ['used_up', s.usedUpTitle, s.usedUpBody, true],
+            ['unavailable', s.unavailableTitle, s.unavailableBody, false],
+            ['invalid', s.invalidTitle, s.invalidBody, false],
+          ] as const
+        ).map(([state, title, body, canResend]) => (
+          <div class="shop-notice dl__panel" data-state={state} hidden tabindex="-1">
+            <h1 class="dl__title">{title}</h1>
+            <p>{body}</p>
+            {canResend && (
+              <>
+                <button type="button" class="shop-btn shop-btn--sm dl__resend" data-resend-button>
+                  {s.resend}
+                </button>
+                <p class="shop-status" role="status" aria-live="polite" data-resend-status />
+              </>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dl {
+    max-width: 720px;
+  }
+  .dl__title {
+    font-size: clamp(32px, 4vw, 44px);
+    margin: 14px 0 18px;
+  }
+  .dl__body {
+    margin-bottom: 28px;
+  }
+  .dl__panel {
+    padding: 28px;
+  }
+  .dl__panel p {
+    color: var(--text-mute);
+  }
+  .dl__resend {
+    margin-top: 18px;
+  }
+</style>
+
+<script>
+  import type { DownloadClaimResponse, DownloadResendResponse } from '../../lib/download-contract';
+  import { plural, type Plural } from '../../i18n/plural';
+
+  const root = document.querySelector<HTMLElement>('[data-download]');
+  if (root) {
+    const m = JSON.parse(root.dataset.messages ?? '{}') as Record<string, string> & { remaining: Plural };
+    const button = root.querySelector<HTMLButtonElement>('[data-download-button]')!;
+    const status = root.querySelector<HTMLElement>('[data-download-status]')!;
+    const label = button.innerHTML;
+
+    const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
+
+    const show = (state: string) => {
+      root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
+      if (state !== 'ready') root.querySelector<HTMLElement>(`[data-state="${state}"]`)?.focus();
+    };
+    if (!token) show('invalid');
+
+    const post = async <T,>(url: string): Promise<T | null> => {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ token }),
+        credentials: 'same-origin',
+        signal: AbortSignal.timeout(20_000),
+      });
+      return (await response.json().catch(() => null)) as T | null;
+    };
+
+    button.addEventListener('click', async () => {
+      if (!token || button.disabled) return;
+      button.disabled = true;
+      button.textContent = m.working ?? '';
+      status.textContent = '';
+      status.dataset.tone = 'info';
+      try {
+        const data = await post<DownloadClaimResponse>(root.dataset.claim!);
+        if (data?.ok) {
+          // Navigating to an attachment response downloads it without leaving the page.
+          window.location.assign(data.url);
+          status.dataset.tone = 'success';
+          status.textContent = `${m.started} ${plural(m.remaining, data.remaining)}`;
+          if (data.remaining <= 0) {
+            button.hidden = true;
+            return;
+          }
+        } else if (data && ['expired', 'used_up', 'unavailable', 'invalid'].includes(data.error)) {
+          show(data.error);
+          return;
+        } else {
+          status.dataset.tone = 'error';
+          status.textContent = data?.error === 'rate_limited' ? (m.rateLimited ?? '') : (m.error ?? '');
+        }
+      } catch {
+        status.dataset.tone = 'error';
+        status.textContent = m.error ?? '';
+      }
+      button.disabled = false;
+      button.innerHTML = label;
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-resend-button]').forEach((resend) => {
+      const out = resend.parentElement!.querySelector<HTMLElement>('[data-resend-status]')!;
+      resend.addEventListener('click', async () => {
+        if (!token || resend.disabled) return;
+        resend.disabled = true;
+        const original = resend.textContent;
+        resend.textContent = m.resending ?? '';
+        try {
+          const data = await post<DownloadResendResponse>(root.dataset.resend!);
+          if (data?.ok) {
+            out.dataset.tone = 'success';
+            out.textContent = (m.resent ?? '').replace('{email}', data.email);
+            resend.hidden = true;
+            return;
+          }
+          out.dataset.tone = 'error';
+          out.textContent =
+            data?.error === 'too_soon' ? (m.tooSoon ?? '') : data?.error === 'limit' ? (m.limit ?? '') : data?.error === 'rate_limited' ? (m.rateLimited ?? '') : (m.error ?? '');
+        } catch {
+          out.dataset.tone = 'error';
+          out.textContent = m.error ?? '';
+        }
+        resend.disabled = false;
+        resend.textContent = original;
+      });
+    });
+  }
+</script>

@@ -961,7 +961,7 @@ const slides = [
 
     const slideCount = dots.length;
     let userInteracted = false;
-    let autoTimer: ReturnType<typeof setInterval> | null = null;
+    let autoTimer: number | null = null; // browser timer id (window.setInterval)
 
     const slideWidth = () => track.clientWidth;
     const currentIndex = () => Math.round(track.scrollLeft / slideWidth());
@@ -1010,9 +1010,9 @@ const slides = [
       }, 120);
     });
 
-    autoTimer = setInterval(() => {
+    autoTimer = window.setInterval(() => {
       if (userInteracted) {
-        if (autoTimer) clearInterval(autoTimer);
+        if (autoTimer !== null) window.clearInterval(autoTimer);
         autoTimer = null;
         return;
       }

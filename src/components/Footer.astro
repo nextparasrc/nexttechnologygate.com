@@ -1,5 +1,6 @@
 ---
 import { STRINGS, DEFAULT_LOCALE, localisedPath, type Locale } from '../i18n';
+import { SHOP_STRINGS } from '../i18n/shop';
 
 export interface Props {
   locale?: Locale;
@@ -9,6 +10,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
 const s = STRINGS[locale];
 const other: Locale = locale === 'en' ? 'tr' : 'en';
 const otherStrings = STRINGS[other];
+const shopStrings = SHOP_STRINGS[locale];
 
 const year = 2026;
 
@@ -17,8 +19,10 @@ const links = {
   company: localisedPath('/company', locale),
   contact: localisedPath('/contact', locale),
   nextlife: localisedPath('/nextlife', locale),
+  products: localisedPath('/products', locale),
   privacy: localisedPath('/privacy', locale),
   terms: localisedPath('/terms', locale),
+  salesTerms: localisedPath('/sales-terms', locale),
   cookies: locale === 'tr' ? '/cookies' : '/cookies', // shared bilingual page
   otherPrivacy: localisedPath('/privacy', other),
   otherTerms: localisedPath('/terms', other),
@@ -41,6 +45,7 @@ const links = {
       <div class="foot__label">{s.footer.site}</div>
       <a href={links.about}>{s.footer.aboutLink}</a>
       <a href={links.nextlife}>NextLife AI</a>
+      <a href={links.products}>{shopStrings.nav.productsLink}</a>
       <a href={links.company}>{s.footer.companyLink}</a>
       <a href={links.contact}>{s.footer.contactLink}</a>
     </div>
@@ -51,6 +56,7 @@ const links = {
       <a href={links.otherPrivacy} class="dim">{otherStrings.footer.langLabel}</a>
       <a href={links.terms}>{s.footer.termsLink}</a>
       <a href={links.otherTerms} class="dim">{otherStrings.footer.langLabel}</a>
+      <a href={links.salesTerms}>{shopStrings.footer.salesTerms}</a>
       <a href={links.cookies}>{s.footer.cookiesLink}</a>
     </div>
 

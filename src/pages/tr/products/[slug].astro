@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProductView from '../../../components/shop/ProductView.astro';
+import { activeProducts } from '../../../lib/catalog';
+import type { ProductConfig } from '../../../data/catalog';
+
+// One page per active product. Hidden products get no page.
+export const getStaticPaths = (() =>
+  activeProducts().map((product) => ({ params: { slug: product.slug }, props: { product } }))) satisfies GetStaticPaths;
+
+const { product } = Astro.props as { product: ProductConfig };
+---
+
+<ProductView product={product} locale="tr" />

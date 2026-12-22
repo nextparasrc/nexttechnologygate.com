@@ -1,0 +1,620 @@
+---
+// /checkout and /tr/checkout. Submits to POST /api/orders (see
+// src/lib/order-contract.ts). The browser never decides a price: it
+// sends the total it displayed and the server re-prices and compares.
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CatalogPayload from './CatalogPayload.astro';
+import { CHECKOUT_COUNTRIES, COMMERCE } from '../../data/commerce';
+import { CONSENTS, consentParts } from '../../data/consents';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { STRINGS, localisedPath, type Locale } from '../../i18n';
+import { text } from '../../lib/catalog';
+import { FIELD_LIMITS, ORDER_API_PATH } from '../../lib/order-contract';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].checkout;
+const cartStrings = SHOP_STRINGS[locale].cart;
+const mode = COMMERCE.checkoutMode;
+const submitLabel = mode === 'enquiry' ? s.submit.enquiry : s.submit.live;
+const productsUrl = localisedPath('/products', locale);
+const cartUrl = localisedPath('/cart', locale);
+
+const regionNames = new Intl.DisplayNames([STRINGS[locale].htmlLang], { type: 'region' });
+const countries = CHECKOUT_COUNTRIES.map((code) => ({ code, name: regionNames.of(code) ?? code })).sort((a, b) =>
+  a.name.localeCompare(b.name, STRINGS[locale].htmlLang),
+);
+
+const consents = CONSENTS.map((c) => ({
+  key: c.key,
+  version: c.current.version,
+  requiredFor: c.requiredFor.join(' '),
+  parts: consentParts(text(c.current.text, locale), locale),
+}));
+
+const errorMessages = {
+  required: s.errors.required,
+  email: s.errors.email,
+  emailMismatch: s.errors.emailMismatch,
+  tooLong: s.errors.invalid,
+  consent: s.errors.consent,
+  invalid: s.errors.invalid,
+  priceChanged: s.errors.priceChanged,
+  stale: s.errors.stale,
+  rateLimited: s.errors.rateLimited,
+  unavailable: s.errors.unavailable,
+  generic: s.errors.generic(COMMERCE.ordersEmail),
+  submitting: s.submitting,
+};
+---
+
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
+  <CatalogPayload locale={locale} />
+  <section class="section section--tight">
+    <div class="container">
+      <div class="meta">{s.meta}</div>
+      <h1 class="co__title">{s.headline}</h1>
+
+      <div data-co-empty hidden>
+        <p class="co__empty">{cartStrings.empty}</p>
+        <a href={productsUrl} class="shop-btn">
+          {cartStrings.emptyCta}
+          <span class="shop-btn__arrow">→</span>
+        </a>
+      </div>
+
+      <div class="co" data-co>
+        <div>
+          {
+            mode === 'closed' ? (
+              <div class="shop-notice">
+                <strong>{s.closedTitle}</strong> {s.closedBody}{' '}
+                <a class="shop-link" href={`mailto:${COMMERCE.ordersEmail}`}>
+                  {COMMERCE.ordersEmail}
+                </a>
+              </div>
+            ) : (
+              <form
+                class="co__form"
+                novalidate
+                data-co-form
+                data-endpoint={ORDER_API_PATH}
+                data-locale={locale}
+                data-messages={JSON.stringify(errorMessages)}
+              >
+                {mode === 'enquiry' && (
+                  <div class="shop-notice co__notice">
+                    <strong>{s.enquiryNoticeTitle}</strong> {s.enquiryNotice}
+                  </div>
+                )}
+
+                <div class="shop-notice shop-notice--error co__banner" role="alert" data-co-banner hidden>
+                  <span data-co-banner-text />
+                  <button type="button" class="shop-textbtn" data-co-reload hidden>
+                    {s.errors.reload}
+                  </button>
+                </div>
+
+                <div class="shop-field">
+                  <label for="co-name">{s.fields.name}</label>
+                  <input
+                    class="shop-input"
+                    id="co-name"
+                    name="name"
+                    autocomplete="name"
+                    required
+                    maxlength={FIELD_LIMITS.name}
+                    aria-describedby="co-name-error"
+                  />
+                  <p class="shop-error" id="co-name-error" data-error-for="name" />
+                </div>
+
+                <div class="co__row">
+                  <div class="shop-field">
+                    <label for="co-email">{s.fields.email}</label>
+                    <input
+                      class="shop-input"
+                      id="co-email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      required
+                      maxlength={FIELD_LIMITS.email}
+                      aria-describedby="co-email-hint co-email-error"
+                    />
+                    <p class="shop-hint" id="co-email-hint">{s.fields.emailHint}</p>
+                    <p class="shop-error" id="co-email-error" data-error-for="email" />
+                  </div>
+                  <div class="shop-field">
+                    <label for="co-email-confirm">{s.fields.emailConfirm}</label>
+                    <input
+                      class="shop-input"
+                      id="co-email-confirm"
+                      name="emailConfirm"
+                      type="email"
+                      autocomplete="email"
+                      required
+                      maxlength={FIELD_LIMITS.email}
+                      aria-describedby="co-email-confirm-error"
+                    />
+                    <p class="shop-error" id="co-email-confirm-error" data-error-for="emailConfirm" />
+                  </div>
+                </div>
+
+                <div class="co__row">
+                  <div class="shop-field">
+                    <label for="co-country">{s.fields.country}</label>
+                    <select
+                      class="shop-input"
+                      id="co-country"
+                      name="country"
+                      autocomplete="country"
+                      required
+                      aria-describedby="co-country-error"
+                    >
+                      <option value="">{s.fields.countryPlaceholder}</option>
+                      {countries.map((c) => (
+                        <option value={c.code}>{c.name}</option>
+                      ))}
+                    </select>
+                    <p class="shop-error" id="co-country-error" data-error-for="country" />
+                  </div>
+                  <div class="shop-field">
+                    <label for="co-company">
+                      {s.fields.company} <span class="shop-field__optional">({s.optional})</span>
+                    </label>
+                    <input
+                      class="shop-input"
+                      id="co-company"
+                      name="company"
+                      autocomplete="organization"
+                      maxlength={FIELD_LIMITS.company}
+                    />
+                  </div>
+                </div>
+
+                <div class="shop-field" data-requires-kind="service" hidden>
+                  <label for="co-notes">
+                    {s.fields.notes} <span class="shop-field__optional">({s.optional})</span>
+                  </label>
+                  <textarea
+                    class="shop-input"
+                    id="co-notes"
+                    name="notes"
+                    maxlength={FIELD_LIMITS.notes}
+                    placeholder={s.fields.notesPlaceholder}
+                  />
+                </div>
+
+                <div class="shop-hp" aria-hidden="true">
+                  <label>
+                    Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
+                  </label>
+                </div>
+
+                <div class="co__consents">
+                  {consents.map((c) => (
+                    <div class="co__consent" data-consent={c.key} data-version={c.version} data-required-for={c.requiredFor} hidden>
+                      <label class="co__check">
+                        <input
+                          type="checkbox"
+                          name={`consent-${c.key}`}
+                          aria-describedby={`co-consent-${c.key}-error`}
+                        />
+                        <span>
+                          {c.parts.map((p) =>
+                            'href' in p ? (
+                              <a class="shop-link" href={p.href} target="_blank" rel="noopener">{p.label}</a>
+                            ) : (
+                              p.text
+                            ),
+                          )}
+                        </span>
+                      </label>
+                      <p class="shop-error" id={`co-consent-${c.key}-error`} data-error-for={`consent-${c.key}`} />
+                    </div>
+                  ))}
+                </div>
+
+                <button type="submit" class="shop-btn co__submit" data-co-submit>
+                  {submitLabel}
+                  <span class="shop-btn__arrow">→</span>
+                </button>
+              </form>
+            )
+          }
+
+          <div class="shop-notice shop-notice--success co__sent" data-co-sent hidden tabindex="-1">
+            <div class="meta co__sent-meta">{s.sent.meta}</div>
+            <h2 class="co__sent-title">{s.sent.title}</h2>
+            <p data-co-sent-body data-template={s.sent.body('{email}')}></p>
+            <dl class="co__sent-facts">
+              <div><dt>{s.sent.reference}</dt><dd class="mono" data-co-sent-ref></dd></div>
+              <div><dt>{s.sent.total}</dt><dd data-co-sent-total></dd></div>
+            </dl>
+            <p class="co__sent-spam">{s.sent.spam}</p>
+          </div>
+        </div>
+
+        <aside class="shop-panel co__summary">
+          <div class="shop-tag">{s.summary}</div>
+          <div data-co-lines></div>
+          <div class="shop-sum__row shop-sum__row--total">
+            <span>{cartStrings.total}</span><span data-co-total></span>
+          </div>
+          <p class="co__summary-note" data-requires-kind="digital" hidden>{s.summaryDigital}</p>
+          <p class="co__summary-note" data-requires-kind="service" hidden>{s.summaryService}</p>
+          <a class="shop-link co__edit" href={cartUrl}>← {SHOP_STRINGS[locale].product.viewCart}</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .co__title {
+    font-size: clamp(34px, 4vw, 48px);
+    margin: 14px 0 32px;
+  }
+  .co__empty {
+    margin-bottom: 20px;
+  }
+  .co {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .co[hidden] {
+    display: none;
+  }
+  .co__notice,
+  .co__banner {
+    margin-bottom: 28px;
+  }
+  .co__banner {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .co__banner[hidden] {
+    display: none;
+  }
+  .co__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .co__consents {
+    margin-top: 8px;
+  }
+  .co__consent {
+    border-top: 1px solid var(--rule);
+    padding: 12px 0;
+  }
+  .co__check {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-mute);
+    cursor: pointer;
+  }
+  .co__check input {
+    margin-top: 4px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .co__submit {
+    margin-top: 20px;
+  }
+  .co__summary {
+    position: sticky;
+    top: 24px;
+  }
+  .co__summary-note {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-dim);
+    margin-top: 10px;
+  }
+  .co__edit {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .co__sent {
+    padding: 28px;
+  }
+  .co__sent-meta {
+    color: rgb(var(--glow-green));
+  }
+  .co__sent-title {
+    font-size: 32px;
+    margin: 12px 0;
+  }
+  .co__sent-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-top: 18px;
+    font-size: 13.5px;
+  }
+  .co__sent-facts dt {
+    color: var(--text-dim);
+  }
+  .co__sent-facts dd {
+    margin: 2px 0 0;
+    color: var(--text);
+  }
+  .co__sent-spam {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 860px) {
+    .co {
+      grid-template-columns: 1fr;
+    }
+    .co__summary {
+      position: static;
+      order: -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .co__row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  /* Summary rows are created by the script, so they need global styles. */
+  :global(.co__line) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--text-mute);
+    padding: 7px 0;
+  }
+  :global(.co__line span:last-child) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  import { createPriceFormatter, readClientCatalog } from '../../lib/client-catalog';
+  import { cartTotal, onCartChange, reconcileCart, type CartLine } from '../../lib/cart-client';
+  import {
+    EMAIL_PATTERN,
+    type CreateOrderRequest,
+    type CreateOrderResponse,
+    type FieldErrorCode,
+  } from '../../lib/order-contract';
+  import type { ProductKind } from '../../data/catalog/types';
+  import type { ConsentKey } from '../../data/consents';
+
+  const catalog = readClientCatalog();
+  const layout = document.querySelector<HTMLElement>('[data-co]');
+
+  if (catalog && layout) {
+    const price = createPriceFormatter(catalog);
+    const form = document.querySelector<HTMLFormElement>('[data-co-form]');
+    const empty = document.querySelector<HTMLElement>('[data-co-empty]')!;
+    const linesEl = document.querySelector<HTMLElement>('[data-co-lines]')!;
+    const totalEl = document.querySelector<HTMLElement>('[data-co-total]')!;
+    const sent = document.querySelector<HTMLElement>('[data-co-sent]')!;
+
+    let lines: CartLine[] = [];
+    let total = 0;
+    let submitted = false;
+    // One key per checkout attempt; a new key once the cart changes, so a
+    // retried submit maps to the same order but an edited cart doesn't.
+    let idempotencyKey = crypto.randomUUID();
+
+    const kindsInCart = (): Set<ProductKind> =>
+      new Set(lines.map((l) => catalog.products[l.productId]!.kind));
+
+    function renderSummary() {
+      const result = reconcileCart();
+      lines = result.lines;
+      total = cartTotal(lines, catalog!);
+      const kinds = kindsInCart();
+
+      linesEl.replaceChildren(
+        ...lines.map((line) => {
+          const product = catalog!.products[line.productId]!;
+          const option = product.options[line.optionId]!;
+          const row = document.createElement('div');
+          row.className = 'co__line';
+          const name = document.createElement('span');
+          const single = Object.keys(product.options).length === 1;
+          name.textContent =
+            product.title + (single ? '' : ` · ${option.label}`) + (line.quantity > 1 ? ` × ${line.quantity}` : '');
+          const amount = document.createElement('span');
+          amount.textContent = price(option.price * line.quantity);
+          row.append(name, amount);
+          return row;
+        }),
+      );
+      totalEl.textContent = price(total);
+
+      // Show only the fields and consents that apply to this cart.
+      document.querySelectorAll<HTMLElement>('[data-requires-kind]').forEach((el) => {
+        el.hidden = !kinds.has(el.dataset.requiresKind as ProductKind);
+      });
+      document.querySelectorAll<HTMLElement>('[data-consent]').forEach((el) => {
+        const applies = (el.dataset.requiredFor ?? '').split(' ').some((k) => kinds.has(k as ProductKind));
+        el.hidden = !applies;
+        el.querySelector<HTMLInputElement>('input')!.disabled = !applies;
+      });
+
+      if (!submitted) {
+        layout!.hidden = lines.length === 0;
+        empty.hidden = lines.length > 0;
+      }
+    }
+
+    renderSummary();
+    onCartChange(() => {
+      idempotencyKey = crypto.randomUUID();
+      renderSummary();
+    });
+
+    if (form) {
+      const messages = JSON.parse(form.dataset.messages ?? '{}') as Record<string, string>;
+      const submit = form.querySelector<HTMLButtonElement>('[data-co-submit]')!;
+      const submitLabel = submit.innerHTML;
+      const banner = form.querySelector<HTMLElement>('[data-co-banner]')!;
+      const bannerText = form.querySelector<HTMLElement>('[data-co-banner-text]')!;
+      const reload = form.querySelector<HTMLButtonElement>('[data-co-reload]')!;
+      reload.addEventListener('click', () => window.location.reload());
+
+      const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | null;
+      const value = (name: string) => (field(name)?.value ?? '').trim();
+
+      function setFieldError(name: string, code: FieldErrorCode | null) {
+        const input = field(name);
+        const slot = form!.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+        if (input) input.setAttribute('aria-invalid', code ? 'true' : 'false');
+        if (slot) slot.textContent = code ? (messages[code] ?? messages.required!) : '';
+      }
+
+      function showBanner(message: string | null, withReload = false) {
+        banner.hidden = !message;
+        bannerText.textContent = message ?? '';
+        reload.hidden = !withReload;
+        if (message) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function activeConsents(): HTMLElement[] {
+        return Array.from(form!.querySelectorAll<HTMLElement>('[data-consent]')).filter((el) => !el.hidden);
+      }
+
+      function validate(): Record<string, FieldErrorCode> {
+        const errors: Record<string, FieldErrorCode> = {};
+        if (!value('name')) errors.name = 'required';
+        if (!value('email')) errors.email = 'required';
+        else if (!EMAIL_PATTERN.test(value('email'))) errors.email = 'email';
+        if (!value('emailConfirm')) errors.emailConfirm = 'required';
+        else if (value('emailConfirm').toLowerCase() !== value('email').toLowerCase()) errors.emailConfirm = 'emailMismatch';
+        if (!value('country')) errors.country = 'required';
+        for (const el of activeConsents()) {
+          const box = el.querySelector<HTMLInputElement>('input')!;
+          if (!box.checked) errors[box.name] = 'consent';
+        }
+        return errors;
+      }
+
+      function applyErrors(errors: Record<string, FieldErrorCode>) {
+        const names = ['name', 'email', 'emailConfirm', 'country', ...activeConsents().map((el) => `consent-${el.dataset.consent}`)];
+        names.forEach((n) => setFieldError(n, errors[n] ?? null));
+        const first = names.find((n) => errors[n]);
+        if (first) field(first)?.focus();
+      }
+
+      function setBusy(busy: boolean) {
+        submit.disabled = busy;
+        if (busy) submit.textContent = messages.submitting ?? '';
+        else submit.innerHTML = submitLabel;
+      }
+
+      function showSent(orderRef: string, email: string, orderTotal: number) {
+        submitted = true;
+        form!.hidden = true;
+        const body = sent.querySelector<HTMLElement>('[data-co-sent-body]')!;
+        body.textContent = (body.dataset.template ?? '').replace('{email}', email);
+        sent.querySelector('[data-co-sent-ref]')!.textContent = orderRef;
+        sent.querySelector('[data-co-sent-total]')!.textContent = price(orderTotal);
+        sent.hidden = false;
+        sent.focus();
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (submit.disabled || lines.length === 0) return;
+        showBanner(null);
+
+        const errors = validate();
+        applyErrors(errors);
+        if (Object.keys(errors).length > 0) return;
+
+        const consents: Partial<Record<ConsentKey, string>> = {};
+        for (const el of activeConsents()) consents[el.dataset.consent as ConsentKey] = el.dataset.version!;
+
+        const payload: CreateOrderRequest = {
+          idempotencyKey,
+          locale: catalog.locale,
+          lines: lines.map((l) => ({ productId: l.productId, optionId: l.optionId, quantity: l.quantity })),
+          expectedTotal: total,
+          customer: {
+            name: value('name'),
+            email: value('email'),
+            emailConfirm: value('emailConfirm'),
+            country: value('country'),
+            ...(value('company') ? { company: value('company') } : {}),
+            ...(kindsInCart().has('service') && value('notes') ? { notes: value('notes') } : {}),
+          },
+          consents,
+          website: value('website'),
+        };
+
+        setBusy(true);
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 20_000);
+        try {
+          const response = await fetch(form.dataset.endpoint!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+            credentials: 'same-origin',
+            signal: controller.signal,
+          });
+          const data = (await response.json().catch(() => null)) as CreateOrderResponse | null;
+          if (!data) throw new Error(`Unexpected response (${response.status})`);
+
+          if (data.ok) {
+            showSent(data.orderRef, data.email, data.total);
+            return;
+          }
+          switch (data.error) {
+            case 'validation':
+              applyErrors(data.fields);
+              break;
+            case 'price_changed':
+              showBanner(messages.priceChanged!, true);
+              break;
+            case 'stale':
+              showBanner(messages.stale!, true);
+              break;
+            case 'unavailable':
+              showBanner(messages.unavailable!, true);
+              break;
+            case 'rate_limited':
+              showBanner(messages.rateLimited!);
+              break;
+            default:
+              showBanner(messages.generic!);
+          }
+        } catch {
+          showBanner(messages.generic!);
+        } finally {
+          window.clearTimeout(timeout);
+          if (!submitted) setBusy(false);
+        }
+      });
+    }
+  }
+</script>

@@ -1,21 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, STRINGS, localisedPath, type Locale } from '../i18n';
 
 export interface Props {
   title: string;
   description?: string;
   otherLangHref?: string;
   otherLangLabel?: string;
+  /** Page language; drives nav/footer language and the back link. */
+  locale?: Locale;
 }
 
-const { title, description, otherLangHref, otherLangLabel } = Astro.props;
+const { title, description, otherLangHref, otherLangLabel, locale = DEFAULT_LOCALE } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} locale={locale}>
   <section class="section section--tight">
     <div class="container">
       <div class="legal-hero">
-        <a href="/" class="legal-hero__back">← Back</a>
+        <a href={localisedPath('/', locale)} class="legal-hero__back">{STRINGS[locale].common.backToHome}</a>
         {otherLangHref && otherLangLabel && (
           <a href={otherLangHref} class="legal-hero__lang">
             {otherLangLabel} →

@@ -1,0 +1,52 @@
+---
+// Product cover: the generated image from src/data/image-prompts.ts if it
+// has been saved under /public, otherwise a CSS-generated cover in the
+// category's tone. Decorative: the product title is always rendered next
+// to it, so it carries no alt text of its own.
+import '../../styles/shop.css';
+import Icon from '../Icon.astro';
+import { IMAGE_SLOTS } from '../../data/image-prompts';
+import type { ProductConfig } from '../../data/catalog';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import type { Locale } from '../../i18n';
+import { fallbackLang, getCategory, productKind, text } from '../../lib/catalog';
+import { productImage } from '../../lib/images';
+
+export interface Props {
+  product: ProductConfig;
+  locale: Locale;
+  /** Above-the-fold covers (product hero) load eagerly. */
+  eager?: boolean;
+}
+
+const { product, locale, eager = false } = Astro.props;
+const category = getCategory(product.category);
+const image = productImage(product);
+const kindLabel = SHOP_STRINGS[locale].catalogue.kindLabel[productKind(product)];
+const { width, height } = IMAGE_SLOTS.product;
+---
+
+{
+  image ? (
+    <div class="shop-cover">
+      <img
+        src={image}
+        alt=""
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    </div>
+  ) : (
+    <div class={`shop-cover shop-cover--generated tone-${category.tone}`} aria-hidden="true">
+      <span class="shop-cover__icon">
+        <Icon name={category.icon} size={18} />
+      </span>
+      <span class="shop-cover__kind">{kindLabel}</span>
+      <span class="shop-cover__label" lang={fallbackLang(product.coverLabel, locale)}>
+        {text(product.coverLabel, locale)}
+      </span>
+    </div>
+  )
+}
