@@ -24,7 +24,7 @@ activate() {
 }
 healthy() {
   for _ in $(seq 1 20); do
-    curl -fsS -o /dev/null http://127.0.0.1:4322/api/health && return 0
+    curl -fs -o /dev/null http://127.0.0.1:4322/api/health && return 0
     sleep 1
   done
   return 1
