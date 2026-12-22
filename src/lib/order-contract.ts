@@ -73,4 +73,8 @@ export interface VerifyEmailRequest {
 export type VerifyEmailResponse =
   /** `received`: order request recorded (enquiry mode). */
   | { ok: true; orderRef: string; next: 'received' }
+  /** `payment`: send the customer to the provider's hosted payment page (live mode). */
+  | { ok: true; orderRef: string; next: 'payment'; url: string }
+  /** `paid`: already paid; nothing more to do. */
+  | { ok: true; orderRef: string; next: 'paid' }
   | { ok: false; error: 'invalid' | 'expired' | 'rate_limited' | 'server' };

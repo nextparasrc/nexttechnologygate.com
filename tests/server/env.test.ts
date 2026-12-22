@@ -28,3 +28,11 @@ describe('server environment', () => {
     expect(env.siteOrigin).toBe('https://nexttechnologygate.com');
   });
 });
+
+describe('payment configuration', () => {
+  it('refuses live Stripe keys unless explicitly allowed', () => {
+    expect(() => parseEnv({ STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec_x' })).toThrow(/live key/);
+    expect(() => parseEnv({ STRIPE_SECRET_KEY: 'sk_live_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', STRIPE_ALLOW_LIVE_KEYS: '1' })).not.toThrow();
+    expect(() => parseEnv({ STRIPE_SECRET_KEY: 'sk_test_x' })).toThrow(/STRIPE_WEBHOOK_SECRET is required/);
+  });
+});

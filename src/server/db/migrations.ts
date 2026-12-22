@@ -133,4 +133,50 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 2,
+    name: 'payments, download tickets, deliverable keys',
+    sql: /* sql */ `
+      -- One row per hosted payment page (an order can need several if the
+      -- customer abandons one). Card details are only what the provider
+      -- reports for evidence; no card numbers ever reach this server.
+      CREATE TABLE payments (
+        id                INTEGER PRIMARY KEY,
+        order_id          INTEGER NOT NULL REFERENCES orders (id) ON DELETE RESTRICT,
+        provider          TEXT    NOT NULL,
+        session_id        TEXT    NOT NULL UNIQUE,
+        status            TEXT    NOT NULL CHECK (status IN ('open', 'paid', 'expired')),
+        checkout_url      TEXT    NOT NULL,
+        amount_minor      INTEGER NOT NULL,
+        currency          TEXT    NOT NULL,
+        created_at        TEXT    NOT NULL,
+        expires_at        TEXT    NOT NULL,
+        payment_intent_id TEXT    UNIQUE,
+        charge_id         TEXT,
+        paid_amount_minor INTEGER,
+        three_ds_result   TEXT,
+        three_ds_version  TEXT,
+        card_brand        TEXT,
+        card_last4        TEXT,
+        card_country      TEXT,
+        risk_level        TEXT,
+        paid_at           TEXT
+      );
+      CREATE INDEX payments_order ON payments (order_id);
+
+      -- Which file a download token is for.
+      ALTER TABLE tokens ADD COLUMN file_key TEXT;
+
+      -- Short-lived, single-use tickets exchanged for a file. Issued only
+      -- when a person presses Download, so link scanners never consume
+      -- downloads or appear in the evidence.
+      CREATE TABLE download_tickets (
+        hash       TEXT    PRIMARY KEY,
+        token_hash TEXT    NOT NULL REFERENCES tokens (hash) ON DELETE RESTRICT,
+        created_at TEXT    NOT NULL,
+        expires_at TEXT    NOT NULL,
+        used_at    TEXT
+      );
+    `,
+  },
 ];

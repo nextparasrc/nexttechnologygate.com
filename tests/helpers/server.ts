@@ -7,6 +7,12 @@ import { openDatabase } from '../../src/server/db/connection';
 import type { Mailer, OutgoingEmail, SendResult } from '../../src/server/email/mailer';
 import { parseEnv } from '../../src/server/env';
 import { createRuntime, type Runtime } from '../../src/server/runtime';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { ALL_PRODUCTS } from '../../src/data/catalog/index';
+import { COMMERCE } from '../../src/data/commerce';
+import type { CheckoutInput, PaymentDetails, PaymentEvent, PaymentProvider } from '../../src/server/payments/provider';
 
 export const SITE = 'https://shop.test';
 
@@ -17,7 +23,7 @@ export interface TestRuntime extends Runtime {
   failNext(result: Extract<SendResult, { ok: false }>, times?: number): void;
 }
 
-export function makeRuntime(env: Record<string, string> = {}): TestRuntime {
+export function makeRuntime(env: Record<string, string> = {}, payments: PaymentProvider | null = null): TestRuntime {
   let now = new Date('2026-12-22T10:00:00.000Z');
   const sent: OutgoingEmail[] = [];
   const failures: Extract<SendResult, { ok: false }>[] = [];
@@ -35,6 +41,7 @@ export function makeRuntime(env: Record<string, string> = {}): TestRuntime {
     env: parseEnv({ SITE_URL: SITE, SHOP_DATABASE_PATH: ':memory:', ...env }),
     db: openDatabase(':memory:'),
     mailer,
+    payments,
     clock: () => now,
     startWorker: false,
   });
@@ -90,3 +97,88 @@ export function events(rt: TestRuntime, ref: string): string[] {
 }
 
 export const CTX = { ip: '203.0.113.7', ua: 'vitest' };
+
+// ------------------------------------------------------------ live mode
+export interface FakeProvider extends PaymentProvider {
+  sessions: CheckoutInput[];
+  details: Partial<PaymentDetails>;
+  failNextCheckout: boolean;
+}
+
+export function fakeProvider(): FakeProvider {
+  const provider: FakeProvider = {
+    name: 'fake',
+    sessions: [],
+    details: {},
+    failNextCheckout: false,
+    async createCheckout(input) {
+      if (provider.failNextCheckout) {
+        provider.failNextCheckout = false;
+        return { ok: false, error: 'provider down' };
+      }
+      // Idempotency: same key → same session, like Stripe.
+      const existing = provider.sessions.findIndex((s) => s.idempotencyKey === input.idempotencyKey);
+      const n = existing >= 0 ? existing + 1 : provider.sessions.push(input);
+      return { ok: true, sessionId: `cs_${n}`, url: `https://pay.test/cs_${n}`, expiresAt: input.expiresAt };
+    },
+    async getPaymentDetails(paymentIntentId) {
+      return {
+        paymentIntentId,
+        chargeId: 'ch_1',
+        amount: 0,
+        currency: 'USD',
+        threeDSecureResult: 'authenticated',
+        threeDSecureVersion: '2.2.0',
+        cardBrand: 'visa',
+        cardLast4: '4242',
+        cardCountry: 'US',
+        riskLevel: 'normal',
+        ...provider.details,
+      };
+    },
+    parseWebhook(rawBody) {
+      return JSON.parse(rawBody) as PaymentEvent;
+    },
+  };
+  return provider;
+}
+
+/** A directory with every configured deliverable present (unless excluded). */
+export function deliverablesDir(exclude: string[] = []): string {
+  const dir = mkdtempSync(join(tmpdir(), 'ntg-deliverables-'));
+  for (const p of ALL_PRODUCTS) {
+    for (const d of p.deliverables ?? []) {
+      if (exclude.includes(d.file)) continue;
+      const full = join(dir, d.file);
+      mkdirSync(dirname(full), { recursive: true });
+      writeFileSync(full, `contents of ${d.file}`);
+    }
+  }
+  return dir;
+}
+
+export interface LiveRuntime extends TestRuntime {
+  provider: FakeProvider;
+  dir: string;
+}
+
+/** Live-mode runtime; call restoreCheckoutMode() in afterEach. */
+export function makeLiveRuntime(options: { excludeFiles?: string[] } = {}): LiveRuntime {
+  (COMMERCE as { checkoutMode: string }).checkoutMode = 'live';
+  const provider = fakeProvider();
+  const dir = deliverablesDir(options.excludeFiles);
+  const rt = makeRuntime({ STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', DELIVERABLES_DIR: dir }, provider);
+  return Object.assign(rt, { provider, dir });
+}
+
+export function restoreCheckoutMode(): void {
+  (COMMERCE as { checkoutMode: string }).checkoutMode = 'enquiry';
+}
+
+/** Raw tokens from the most recent delivery email, in order. */
+export function deliveryTokens(rt: TestRuntime): string[] {
+  const row = rt.db
+    .prepare(`SELECT text_body FROM email_outbox WHERE kind IN ('delivery', 'delivery_resend') ORDER BY id DESC LIMIT 1`)
+    .get() as { text_body: string } | undefined;
+  return [...(row?.text_body.matchAll(/#token=([A-Za-z0-9_-]+)/g) ?? [])].map((m) => m[1]!);
+}

@@ -11,6 +11,7 @@ import type { Plural } from './plural.ts';
 const days = COMMERCE.serviceResponseBusinessDays;
 const linkDays = COMMERCE.downloadLinkTtlDays;
 const verifyHours = COMMERCE.verificationLinkTtlHours;
+const unpaidHours = COMMERCE.unpaidOrderTtlHours;
 
 export interface ShopStrings {
   catalogue: {
@@ -105,6 +106,46 @@ export interface ShopStrings {
     invalidTitle: string;
     invalidBody: string;
     restart: string;
+    rateLimited: string;
+    error: (email: string) => string;
+    noscript: string;
+    redirecting: string;
+    paidTitle: string;
+    paidBody: string;
+  };
+  complete: {
+    title: string;
+    successMeta: string;
+    successTitle: string;
+    successBody: string;
+    reference: string;
+    cancelledMeta: string;
+    cancelledTitle: string;
+    cancelledBody: string;
+    backToProducts: string;
+  };
+  download: {
+    title: string;
+    meta: string;
+    headline: string;
+    body: string;
+    button: string;
+    working: string;
+    started: string;
+    remaining: Plural;
+    expiredTitle: string;
+    expiredBody: string;
+    usedUpTitle: string;
+    usedUpBody: string;
+    unavailableTitle: string;
+    unavailableBody: string;
+    invalidTitle: string;
+    invalidBody: string;
+    resend: string;
+    resending: string;
+    resent: string;
+    tooSoon: string;
+    limit: string;
     rateLimited: string;
     error: (email: string) => string;
     noscript: string;
@@ -284,6 +325,46 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
       error: (email) => `Something went wrong. Please try again, or email ${email}.`,
       noscript: 'Confirming your email needs JavaScript. Please enable it and reload this page.',
+      redirecting: 'Taking you to secure payment…',
+      paidTitle: 'This order is already paid',
+      paidBody: 'Thank you. Your receipt and any digital files were emailed to you. If something is missing, reply to that email.',
+    },
+    complete: {
+      title: 'Order complete · Next Technology Gate',
+      successMeta: 'Payment received',
+      successTitle: 'Thank you.',
+      successBody: `Your receipt and any digital files are on their way to your inbox, usually within a minute. For services, we’ll email you within ${days} business days to confirm the scope.`,
+      reference: 'Order reference',
+      cancelledMeta: 'Payment not completed',
+      cancelledTitle: 'Your order is saved',
+      cancelledBody: `Nothing was charged. To pay, use the “Confirm my email” link in the email we sent you. It works for the next ${unpaidHours} hours.`,
+      backToProducts: 'Back to products',
+    },
+    download: {
+      title: 'Download · Next Technology Gate',
+      meta: 'Your purchase',
+      headline: 'Your download is ready',
+      body: 'Press the button to download your file.',
+      button: 'Download',
+      working: 'Preparing…',
+      started: 'Your download has started.',
+      remaining: { one: '{n} download left on this link.', other: '{n} downloads left on this link.' },
+      expiredTitle: 'This link has expired',
+      expiredBody: `Download links are valid for ${linkDays} days. We can email fresh links to the address on your order.`,
+      usedUpTitle: 'This link has been used up',
+      usedUpBody: `Each link allows ${COMMERCE.downloadLinkMaxUses} downloads. We can email fresh links to the address on your order.`,
+      unavailableTitle: 'This download is no longer available',
+      unavailableBody: 'This order has been refunded or is not yet complete. Please contact us if you think this is a mistake.',
+      invalidTitle: 'This link isn’t valid',
+      invalidBody: 'It may have been copied incompletely. Please use the link from your email.',
+      resend: 'Email me new links',
+      resending: 'Sending…',
+      resent: 'Done. New links are on their way to {email}.',
+      tooSoon: 'We sent links recently. Please check your inbox (and spam folder), or try again in a few minutes.',
+      limit: 'We can’t send more links automatically. Please contact us and we’ll help.',
+      rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
+      error: (email) => `Something went wrong. Please try again, or email ${email}.`,
+      noscript: 'Downloading needs JavaScript. Please enable it and reload this page.',
     },
     checkout: {
       title: 'Checkout · Next Technology Gate',
@@ -459,6 +540,46 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       rateLimited: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.',
       error: (email) => `Bir sorun oluştu. Lütfen tekrar deneyin veya ${email} adresine e-posta gönderin.`,
       noscript: 'E-postanızı doğrulamak için JavaScript gerekir. Lütfen etkinleştirip sayfayı yenileyin.',
+      redirecting: 'Güvenli ödeme sayfasına yönlendiriliyorsunuz…',
+      paidTitle: 'Bu siparişin ödemesi zaten yapıldı',
+      paidBody: 'Teşekkürler. Makbuzunuz ve dijital dosyalarınız e-postanıza gönderildi. Eksik bir şey varsa o e-postayı yanıtlayın.',
+    },
+    complete: {
+      title: 'Sipariş tamamlandı · Next Technology Gate',
+      successMeta: 'Ödeme alındı',
+      successTitle: 'Teşekkürler.',
+      successBody: `Makbuzunuz ve dijital dosyalarınız genellikle bir dakika içinde e-postanıza ulaşır. Hizmetlerde kapsamı onaylamak için ${days} iş günü içinde size e-posta göndeririz.`,
+      reference: 'Sipariş numarası',
+      cancelledMeta: 'Ödeme tamamlanmadı',
+      cancelledTitle: 'Siparişiniz kayıtlı',
+      cancelledBody: `Herhangi bir ücret alınmadı. Ödeme yapmak için size gönderdiğimiz e-postadaki “E-postamı doğrula” bağlantısını kullanın. Bağlantı ${unpaidHours} saat boyunca çalışır.`,
+      backToProducts: 'Ürünlere dön',
+    },
+    download: {
+      title: 'İndirme · Next Technology Gate',
+      meta: 'Satın aldığınız ürün',
+      headline: 'İndirmeniz hazır',
+      body: 'Dosyanızı indirmek için düğmeye basın.',
+      button: 'İndir',
+      working: 'Hazırlanıyor…',
+      started: 'İndirmeniz başladı.',
+      remaining: { one: 'Bu bağlantıda {n} indirme hakkı kaldı.', other: 'Bu bağlantıda {n} indirme hakkı kaldı.' },
+      expiredTitle: 'Bu bağlantının süresi doldu',
+      expiredBody: `İndirme bağlantıları ${linkDays} gün geçerlidir. Siparişinizdeki adrese yeni bağlantılar gönderebiliriz.`,
+      usedUpTitle: 'Bu bağlantının indirme hakkı doldu',
+      usedUpBody: `Her bağlantı ${COMMERCE.downloadLinkMaxUses} indirme hakkı verir. Siparişinizdeki adrese yeni bağlantılar gönderebiliriz.`,
+      unavailableTitle: 'Bu indirme artık mevcut değil',
+      unavailableBody: 'Bu sipariş iade edildi veya henüz tamamlanmadı. Bir hata olduğunu düşünüyorsanız lütfen bize ulaşın.',
+      invalidTitle: 'Bu bağlantı geçerli değil',
+      invalidBody: 'Eksik kopyalanmış olabilir. Lütfen e-postanızdaki bağlantıyı kullanın.',
+      resend: 'Bana yeni bağlantılar gönder',
+      resending: 'Gönderiliyor…',
+      resent: 'Tamam. Yeni bağlantılar {email} adresine gönderiliyor.',
+      tooSoon: 'Kısa süre önce bağlantı gönderdik. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin veya birkaç dakika sonra tekrar deneyin.',
+      limit: 'Otomatik olarak daha fazla bağlantı gönderemiyoruz. Lütfen bize ulaşın, yardımcı olalım.',
+      rateLimited: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.',
+      error: (email) => `Bir sorun oluştu. Lütfen tekrar deneyin veya ${email} adresine e-posta gönderin.`,
+      noscript: 'İndirmek için JavaScript gerekir. Lütfen etkinleştirip sayfayı yenileyin.',
     },
     checkout: {
       title: 'Ödeme · Next Technology Gate',

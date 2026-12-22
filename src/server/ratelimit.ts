@@ -12,6 +12,8 @@ export interface RateRule {
 export const RATE_RULES = {
   createOrder: { capacity: 5, refillPerMinute: 0.5 },
   verify: { capacity: 20, refillPerMinute: 2 },
+  download: { capacity: 30, refillPerMinute: 5 },
+  resendDownloads: { capacity: 3, refillPerMinute: 0.2 },
 } as const satisfies Record<string, RateRule>;
 
 const MAX_KEYS = 10_000;

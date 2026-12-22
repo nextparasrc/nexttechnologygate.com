@@ -20,7 +20,14 @@ const MAX_BACKOFF_MS = 60 * 60_000;
 const STALE_CLAIM_MS = 5 * 60_000;
 const BATCH_SIZE = 10;
 
-export type EmailKind = 'verify' | 'request_received' | 'team_notification';
+export type EmailKind =
+  | 'verify'
+  | 'request_received'
+  | 'team_notification'
+  | 'delivery'
+  | 'delivery_resend'
+  | 'service_confirmation'
+  | 'team_alert';
 
 export function enqueueEmail(
   db: Db,

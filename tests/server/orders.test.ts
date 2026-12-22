@@ -6,7 +6,7 @@ import { createOrder, expireStaleOrders, verifyEmail, VERIFICATION_RESEND_COOLDO
 import { CTX, events, lastVerificationToken, makeRuntime, orderRequest, SITE } from '../helpers/server';
 
 describe('createOrder', () => {
-  it('records the order, lines, consents, evidence and queues verification', () => {
+  it('records the order, lines, consents, evidence and queues verification', async () => {
     const rt = makeRuntime();
     const req = orderRequest({
       lines: [
@@ -46,19 +46,19 @@ describe('createOrder', () => {
     expect(JSON.stringify(rt.db.prepare('SELECT * FROM tokens').all())).not.toContain(token);
   });
 
-  it('drops project notes when the cart has no services', () => {
+  it('drops project notes when the cart has no services', async () => {
     const rt = makeRuntime();
     const res = createOrder(orderRequest({ customer: { ...orderRequest().customer, notes: 'x' } }), CTX, rt.orderDeps);
     expect(res.ok && (rt.db.prepare('SELECT notes FROM orders').get() as { notes: null }).notes).toBeNull();
   });
 
-  it('re-prices on the server and rejects a stale total', () => {
+  it('re-prices on the server and rejects a stale total', async () => {
     const rt = makeRuntime();
     const res = createOrder(orderRequest({ expectedTotal: 100 }), CTX, rt.orderDeps);
     expect(res).toEqual({ ok: false, error: 'price_changed', total: 4999 });
   });
 
-  it('rejects hidden, unknown and over-limit lines', () => {
+  it('rejects hidden, unknown and over-limit lines', async () => {
     const rt = makeRuntime();
     expect(createOrder(orderRequest({ lines: [{ productId: 'custom-video-production', optionId: 's5', quantity: 1 }] }), CTX, rt.orderDeps)).toEqual({
       ok: false,
@@ -73,7 +73,7 @@ describe('createOrder', () => {
     expect(createOrder(orderRequest({ lines: [dup, dup] }), CTX, rt.orderDeps)).toMatchObject({ error: 'validation' });
   });
 
-  it('validates fields and required consents', () => {
+  it('validates fields and required consents', async () => {
     const rt = makeRuntime();
     const res = createOrder(
       orderRequest({
@@ -103,7 +103,7 @@ describe('createOrder', () => {
     expect(createOrder(services, CTX, rt.orderDeps).ok).toBe(true);
   });
 
-  it('asks for a reload when the consent wording on screen is out of date', () => {
+  it('asks for a reload when the consent wording on screen is out of date', async () => {
     const rt = makeRuntime();
     expect(createOrder(orderRequest({ consents: { terms: '2000-01-01', digitalWaiver: '2000-01-01' } }), CTX, rt.orderDeps)).toEqual({
       ok: false,
@@ -111,14 +111,14 @@ describe('createOrder', () => {
     });
   });
 
-  it('rejects malformed bodies and silently drops honeypot submissions', () => {
+  it('rejects malformed bodies and silently drops honeypot submissions', async () => {
     const rt = makeRuntime();
     expect(createOrder({ nope: true }, CTX, rt.orderDeps)).toMatchObject({ error: 'validation', fields: { form: 'invalid' } });
     expect(createOrder(orderRequest({ website: 'http://spam' }), CTX, rt.orderDeps).ok).toBe(true);
     expect(rt.db.prepare('SELECT count(*) AS n FROM orders').get()).toEqual({ n: 0 });
   });
 
-  it('is idempotent per checkout attempt', () => {
+  it('is idempotent per checkout attempt', async () => {
     const rt = makeRuntime();
     const req = orderRequest();
     const a = createOrder(req, CTX, rt.orderDeps);
@@ -134,7 +134,7 @@ describe('createOrder', () => {
     });
   });
 
-  it('reuses a pending duplicate and re-sends its link at most once per cooldown', () => {
+  it('reuses a pending duplicate and re-sends its link at most once per cooldown', async () => {
     const rt = makeRuntime();
     const first = createOrder(orderRequest(), CTX, rt.orderDeps);
     const oldToken = lastVerificationToken(rt);
@@ -146,13 +146,13 @@ describe('createOrder', () => {
     createOrder(orderRequest(), CTX, rt.orderDeps);
     expect(rt.db.prepare(`SELECT count(*) AS n FROM email_outbox WHERE kind='verify'`).get()).toEqual({ n: 2 });
     // The superseded link no longer works; the new one does.
-    expect(verifyEmail(oldToken, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'expired' });
-    expect(verifyEmail(lastVerificationToken(rt), CTX, rt.orderDeps).ok).toBe(true);
+    expect(await verifyEmail(oldToken, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'expired' });
+    expect((await verifyEmail(lastVerificationToken(rt), CTX, rt.orderDeps)).ok).toBe(true);
   });
 });
 
 describe('verifyEmail', () => {
-  it('verifies once, records evidence, queues customer and team emails', () => {
+  it('verifies once, records evidence, queues customer and team emails', async () => {
     const rt = makeRuntime();
     const created = createOrder(orderRequest(), CTX, rt.orderDeps);
     if (!created.ok) throw new Error('setup');
@@ -160,7 +160,7 @@ describe('verifyEmail', () => {
     rt.advance(60_000);
 
     const ctx = { ip: '198.51.100.9', ua: 'customer-browser' };
-    expect(verifyEmail(token, ctx, rt.orderDeps)).toEqual({ ok: true, orderRef: created.orderRef, next: 'received' });
+    expect(await verifyEmail(token, ctx, rt.orderDeps)).toEqual({ ok: true, orderRef: created.orderRef, next: 'received' });
     const order = rt.db.prepare('SELECT status, verified_ip, verified_ua, email_verified_at FROM orders').get();
     expect(order).toEqual({ status: 'verified', verified_ip: ctx.ip, verified_ua: ctx.ua, email_verified_at: '2026-12-22T10:01:00.000Z' });
     const kinds = (rt.db.prepare('SELECT kind, to_address FROM email_outbox ORDER BY id').all() as { kind: string; to_address: string }[]);
@@ -171,24 +171,24 @@ describe('verifyEmail', () => {
     ]);
 
     // A second click (or a scanner after the customer) is harmless and shows success.
-    expect(verifyEmail(token, ctx, rt.orderDeps)).toEqual({ ok: true, orderRef: created.orderRef, next: 'received' });
+    expect(await verifyEmail(token, ctx, rt.orderDeps)).toEqual({ ok: true, orderRef: created.orderRef, next: 'received' });
     expect(events(rt, created.orderRef).filter((e) => e === 'email_verified')).toHaveLength(1);
     expect(rt.db.prepare('SELECT count(*) AS n FROM email_outbox').get()).toEqual({ n: 3 });
   });
 
-  it('rejects unknown and malformed tokens, and expired links', () => {
+  it('rejects unknown and malformed tokens, and expired links', async () => {
     const rt = makeRuntime();
-    expect(verifyEmail('x'.repeat(43), CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
-    expect(verifyEmail('../../etc', CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
-    expect(verifyEmail(undefined, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
+    expect(await verifyEmail('x'.repeat(43), CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
+    expect(await verifyEmail('../../etc', CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
+    expect(await verifyEmail(undefined, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'invalid' });
 
     createOrder(orderRequest(), CTX, rt.orderDeps);
     const token = lastVerificationToken(rt);
     rt.advance(COMMERCE.verificationLinkTtlHours * 3_600_000);
-    expect(verifyEmail(token, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'expired' });
+    expect(await verifyEmail(token, CTX, rt.orderDeps)).toEqual({ ok: false, error: 'expired' });
   });
 
-  it('expires unverified orders and keeps the trail append-only', () => {
+  it('expires unverified orders and keeps the trail append-only', async () => {
     const rt = makeRuntime();
     const created = createOrder(orderRequest(), CTX, rt.orderDeps);
     if (!created.ok) throw new Error('setup');

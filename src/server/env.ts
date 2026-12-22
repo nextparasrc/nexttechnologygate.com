@@ -27,9 +27,29 @@ const schema = z
     POSTMARK_WEBHOOK_PASSWORD: z.string().optional(),
     /** 1 when behind nginx: trust its X-Real-IP header for the client address. */
     TRUST_PROXY: z.enum(['0', '1']).default('0'),
+    /** Stripe secret key. Test keys (sk_test_…) only, unless STRIPE_ALLOW_LIVE_KEYS=1. */
+    STRIPE_SECRET_KEY: z.string().optional(),
+    /** Signing secret of the Stripe webhook endpoint (whsec_…). */
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
+    STRIPE_ALLOW_LIVE_KEYS: z.enum(['0', '1']).default('0'),
+    /** Only for stripe-mock / end-to-end tests. Defaults to https://api.stripe.com. */
+    STRIPE_API_BASE: z.string().url().optional(),
+    /** Directory holding the digital product files (outside the web root). */
+    DELIVERABLES_DIR: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    if (env.STRIPE_SECRET_KEY) {
+      const live = env.STRIPE_SECRET_KEY.startsWith('sk_live_') || env.STRIPE_SECRET_KEY.startsWith('rk_live_');
+      if (live && env.STRIPE_ALLOW_LIVE_KEYS !== '1') {
+        fail('STRIPE_SECRET_KEY is a live key; set STRIPE_ALLOW_LIVE_KEYS=1 only when sales are approved to start');
+      }
+      if (!env.STRIPE_WEBHOOK_SECRET) fail('STRIPE_WEBHOOK_SECRET is required with STRIPE_SECRET_KEY');
+    }
+    if (COMMERCE.checkoutMode === 'live') {
+      if (!env.STRIPE_SECRET_KEY) fail('STRIPE_SECRET_KEY is required when checkoutMode is live');
+      if (!env.DELIVERABLES_DIR) fail('DELIVERABLES_DIR is required when checkoutMode is live');
+    }
     if (env.MAIL_TRANSPORT === 'postmark' && !env.POSTMARK_SERVER_TOKEN) {
       fail('POSTMARK_SERVER_TOKEN is required when MAIL_TRANSPORT=postmark');
     }

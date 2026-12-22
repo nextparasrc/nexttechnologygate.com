@@ -151,6 +151,32 @@ TLS renewal is handled by `certbot renew` in a systemd timer — no site-side ch
 2. Use a **Transactional** message stream; set `POSTMARK_SERVER_TOKEN`.
 3. Add a webhook to `https://USER:PASSWORD@nexttechnologygate.com/api/webhooks/email` for **Delivery**, **Bounce**, **Spam complaint** and **Open**, with the same credentials as `POSTMARK_WEBHOOK_USER` / `POSTMARK_WEBHOOK_PASSWORD`.
 
+### Stripe (payments)
+
+The shop talks to Stripe through `src/server/payments/stripe.ts`. Card details are entered on Stripe's hosted page and never reach this server. 3-D Secure is requested for every payment.
+
+1. In the Stripe dashboard, **test mode**: copy the secret key (`sk_test_…`) into `STRIPE_SECRET_KEY`.
+2. Add a webhook endpoint `https://nexttechnologygate.com/api/webhooks/payments` for `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed`. Put its signing secret (`whsec_…`) in `STRIPE_WEBHOOK_SECRET`.
+3. Put the product files in `DELIVERABLES_DIR` (layout: `src/data/catalog/products/*.ts` → `deliverables`), then run `pnpm deliverables:check`.
+4. Set `checkoutMode: 'live'` in `src/data/commerce.ts`, rebuild and deploy.
+
+Local testing: `stripe listen --forward-to localhost:4321/api/webhooks/payments` (the Stripe CLI prints a `whsec_…` secret to use), then pay with test card `4000 0027 6000 3184` to see a 3-D Secure challenge.
+
+Going live later means swapping in live keys **and** setting `STRIPE_ALLOW_LIVE_KEYS=1`; the server refuses live keys otherwise.
+
+### Operator commands
+
+Run on the server with its environment, e.g. `node --env-file=/etc/ntg/shop.env scripts/orders.ts …`, or locally via pnpm:
+
+| Command | Purpose |
+|---|---|
+| `pnpm orders:list [--status paid]` | Recent orders |
+| `pnpm orders:evidence REF [--out pack.md]` | Dispute evidence pack: consents, verification, 3-D Secure, delivery and download log |
+| `pnpm orders:deliver REF` | Retry a delivery that was held because product files were missing |
+| `pnpm deliverables:check` | Check every active digital product's files are present |
+
+The team inbox (`ORDERS_NOTIFY_EMAIL`) receives an email for every paid order and an `ACTION NEEDED` email for disputes, held deliveries, duplicate payments and amount mismatches.
+
 ## Development
 
 ```bash

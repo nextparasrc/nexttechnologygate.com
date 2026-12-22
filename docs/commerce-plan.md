@@ -1,6 +1,6 @@
 # Commerce plan: Products & Services catalogue + light backend
 
-Status: **phases 1–3 built** (catalogue, pages, order API + email verification). Phase 4 (payments, delivery, evidence export) next. Mockups: [`docs/mockups/shop-mockups.html`](mockups/shop-mockups.html).
+Status: **phases 1–4 built** (catalogue, pages, order API, email verification, Stripe payments in test mode, digital delivery, evidence export). Live sales need: legal review, real product files, Postmark and Stripe accounts, and `checkoutMode: 'live'`. Mockups: [`docs/mockups/shop-mockups.html`](mockups/shop-mockups.html).
 
 ## Decisions
 
@@ -81,7 +81,7 @@ Images needed for launch: 15 product covers and 1 Open Graph image for `/product
    The token is consumed inside a transaction (single use; a second click shows success again). `enquiry` → the order is `verified`, and the customer copy and team notification are queued. `live` (phase 4) → creates a payment session (Stripe: `request_three_d_secure: 'any'`) and redirects.
 3. **`POST /api/webhooks/payments`**: verifies the raw-body signature. Idempotency comes from a unique `(provider, event_id)`, and every status change is a conditional `UPDATE … WHERE status = ?`.
    On payment success it stores the payment reference, amount and 3-DS outcome, then queues delivery. Disputes and refunds update the order status.
-4. **Delivery** (digital): emails one signed download link per item. Links expire after 7 days and allow 5 downloads. Every download is logged with IP, user agent and time. If a product's file isn't configured yet, the order is flagged and the team alerted.
+4. **Delivery** (digital): emails one link per file, to `/download/#token=…`. Pressing Download claims one use and returns a single-use, 2-minute ticket that streams the file, so link scanners never consume downloads or appear in the evidence. Links expire after 7 days and allow 5 downloads; customers can request fresh links (with a cooldown and a cap), always sent to the order's address. Every download is logged with IP, user agent and time. If a product's files are missing, nothing is sent: the order is held and the team alerted (`pnpm orders:deliver REF` after adding them). A second payment for the same order alerts the team to refund it; a full refund revokes download links.
    **Services**: the customer gets a scope-confirmation email (we respond within `serviceResponseBusinessDays`), and the team is notified.
 5. **`POST /api/webhooks/email`**: Postmark Delivery, Bounce and Open events, protected by basic auth, are appended as order events.
 

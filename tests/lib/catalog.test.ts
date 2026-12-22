@@ -15,6 +15,7 @@ import {
 } from '../../src/lib/catalog';
 import { createMinorUnitFormatter } from '../../src/lib/price-format';
 import { auditImageBriefs } from '../../src/lib/images';
+import { COMMERCE } from '../../src/data/commerce';
 
 describe('catalogue', () => {
   it('passes validation as configured, with video production hidden', () => {
@@ -64,5 +65,13 @@ describe('catalogue', () => {
 
   it('has an image brief for every product and no stale briefs', () => {
     expect(auditImageBriefs()).toEqual({ missingBriefs: [], orphanBriefs: [] });
+  });
+
+  it('keeps store rules within what the payment provider accepts', () => {
+    // Stripe Checkout sessions must expire between 30 minutes and 24 hours.
+    expect(COMMERCE.paymentSessionTtlMinutes).toBeGreaterThanOrEqual(30);
+    expect(COMMERCE.paymentSessionTtlMinutes).toBeLessThanOrEqual(24 * 60);
+    // An unpaid order must outlive its payment page.
+    expect(COMMERCE.unpaidOrderTtlHours * 60).toBeGreaterThan(COMMERCE.paymentSessionTtlMinutes);
   });
 });

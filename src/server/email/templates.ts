@@ -12,7 +12,7 @@ export interface EmailOrderSummary {
   email: string;
   locale: Locale;
   total: number;
-  lines: { title: string; option: string; quantity: number; lineTotal: number; kind: ProductKind }[];
+  lines: { productId: string; title: string; option: string; quantity: number; lineTotal: number; kind: ProductKind }[];
 }
 
 export interface RenderedEmail {
@@ -23,6 +23,8 @@ export interface RenderedEmail {
 
 const hours = COMMERCE.verificationLinkTtlHours;
 const days = COMMERCE.serviceResponseBusinessDays;
+const linkDays = COMMERCE.downloadLinkTtlDays;
+const linkUses = COMMERCE.downloadLinkMaxUses;
 
 const STRINGS = {
   en: {
@@ -42,6 +44,26 @@ const STRINGS = {
       intro: 'Thank you. Your email is confirmed and your order request has been received.',
       next: `We’ll reply within ${days} business days to confirm your order and arrange payment. Nothing has been charged.`,
     },
+    delivery: {
+      subject: (ref: string) => `Your files: order ${ref}`,
+      resentSubject: (ref: string) => `New download links: order ${ref}`,
+      intro: 'Payment received, thank you. Your downloads:',
+      resentIntro: 'Here are fresh download links for your order:',
+      download: 'Download',
+      validity: `Links are personal to you: each is valid for ${linkDays} days and allows ${linkUses} downloads.`,
+    },
+    service: {
+      subject: (ref: string) => `We’ve got your order ${ref}`,
+      intro: 'Payment received, thank you.',
+      next: `Within ${days} business days we’ll email you to confirm the scope and timeline. Reply to this email to add your brief or files.`,
+      refund: 'If we can’t take the project on, you get a full refund.',
+    },
+    receipt: {
+      title: 'Receipt',
+      paid: 'Paid',
+      card: 'Card',
+      date: 'Date',
+    },
   },
   tr: {
     greeting: (name: string) => `Merhaba ${name},`,
@@ -59,6 +81,26 @@ const STRINGS = {
       subject: (ref: string) => `${ref} numaralı sipariş talebinizi aldık`,
       intro: 'Teşekkürler. E-postanız doğrulandı ve sipariş talebiniz alındı.',
       next: `Siparişinizi onaylamak ve ödemeyi ayarlamak için ${days} iş günü içinde size dönüş yapacağız. Herhangi bir ücret alınmadı.`,
+    },
+    delivery: {
+      subject: (ref: string) => `Dosyalarınız: ${ref} numaralı sipariş`,
+      resentSubject: (ref: string) => `Yeni indirme bağlantıları: ${ref} numaralı sipariş`,
+      intro: 'Ödemeniz alındı, teşekkürler. İndirmeleriniz:',
+      resentIntro: 'Siparişiniz için yeni indirme bağlantıları:',
+      download: 'İndir',
+      validity: `Bağlantılar size özeldir: her biri ${linkDays} gün geçerlidir ve ${linkUses} indirme hakkı verir.`,
+    },
+    service: {
+      subject: (ref: string) => `${ref} numaralı siparişinizi aldık`,
+      intro: 'Ödemeniz alındı, teşekkürler.',
+      next: `${days} iş günü içinde kapsamı ve takvimi onaylamak için size e-posta göndereceğiz. Brif veya dosya eklemek için bu e-postayı yanıtlayabilirsiniz.`,
+      refund: 'Projeyi üstlenemezsek ödemenizin tamamı iade edilir.',
+    },
+    receipt: {
+      title: 'Makbuz',
+      paid: 'Ödenen',
+      card: 'Kart',
+      date: 'Tarih',
     },
   },
 } satisfies Record<Locale, unknown>;
@@ -168,5 +210,104 @@ export function renderTeamNotificationEmail(
         (details.notes ? `<p><strong>Project notes</strong><br>${escapeHtml(details.notes).replaceAll('\n', '<br>')}</p>` : '') +
         htmlSummary(enOrder),
     ),
+  };
+}
+
+// ------------------------------------------------------------ paid orders
+
+export interface ReceiptInfo {
+  amount: number;
+  cardBrand: string | null;
+  cardLast4: string | null;
+  paidAt: Date;
+}
+
+export interface DownloadLink {
+  label: string;
+  url: string;
+}
+
+function receiptLines(order: EmailOrderSummary, receipt: ReceiptInfo): string[] {
+  const s = STRINGS[order.locale].receipt;
+  const card = receipt.cardLast4 ? `${(receipt.cardBrand ?? '').toUpperCase()} •••• ${receipt.cardLast4}`.trim() : null;
+  return [
+    `${s.paid}: ${formatPrice(receipt.amount, order.locale)}`,
+    ...(card ? [`${s.card}: ${card}`] : []),
+    `${s.date}: ${receipt.paidAt.toISOString().slice(0, 10)}`,
+  ];
+}
+
+/** Digital delivery: one link per file, per purchased product. */
+export function renderDeliveryEmail(
+  order: EmailOrderSummary,
+  products: { title: string; links: DownloadLink[] }[],
+  receipt: ReceiptInfo | null,
+  resent = false,
+): RenderedEmail {
+  const s = STRINGS[order.locale];
+  const textProducts = products.flatMap((p) => [p.title, ...p.links.map((l) => `  ${l.label}: ${l.url}`), '']);
+  const htmlProducts = products
+    .map(
+      (p) =>
+        `<p style="margin:18px 0 6px;font-weight:600">${escapeHtml(p.title)}</p>` +
+        p.links
+          .map(
+            (l) =>
+              `<p style="margin:4px 0">${escapeHtml(l.label)}: <a href="${escapeHtml(l.url)}" style="color:#1d4ed8">${escapeHtml(s.delivery.download)}</a></p>`,
+          )
+          .join(''),
+    )
+    .join('');
+  const receiptText = receipt ? receiptLines(order, receipt) : [];
+  return {
+    subject: resent ? s.delivery.resentSubject(order.ref) : s.delivery.subject(order.ref),
+    text: [
+      s.greeting(order.name),
+      '',
+      resent ? s.delivery.resentIntro : s.delivery.intro,
+      '',
+      ...textProducts,
+      s.delivery.validity,
+      ...(receipt ? ['', `${s.receipt.title} (${s.reference} ${order.ref})`, ...receiptText] : []),
+      '',
+      s.signoff,
+    ].join('\n'),
+    html: layout(
+      order.locale,
+      `<p>${escapeHtml(s.greeting(order.name))}</p><p>${escapeHtml(resent ? s.delivery.resentIntro : s.delivery.intro)}</p>` +
+        htmlProducts +
+        `<p style="font-size:13px;color:#666;margin-top:20px">${escapeHtml(s.delivery.validity)}</p>` +
+        (receipt
+          ? `<p style="font-size:13px;color:#666;margin-top:16px"><strong>${escapeHtml(s.receipt.title)}</strong> · ${escapeHtml(order.ref)}<br>${receiptText.map(escapeHtml).join('<br>')}</p>`
+          : ''),
+    ),
+  };
+}
+
+/** Services paid: we confirm scope next. */
+export function renderServiceConfirmationEmail(order: EmailOrderSummary, receipt: ReceiptInfo): RenderedEmail {
+  const s = STRINGS[order.locale];
+  const services = { ...order, lines: order.lines.filter((l) => l.kind === 'service') };
+  return {
+    subject: s.service.subject(order.ref),
+    text: [s.greeting(order.name), '', s.service.intro, s.service.next, s.service.refund, '', textSummary(services), '', ...receiptLines(order, receipt), '', s.signoff].join('\n'),
+    html: layout(
+      order.locale,
+      `<p>${escapeHtml(s.greeting(order.name))}</p><p>${escapeHtml(s.service.intro)}</p><p>${escapeHtml(s.service.next)}</p>` +
+        `<p style="font-size:13px;color:#666">${escapeHtml(s.service.refund)}</p>` +
+        htmlSummary(services) +
+        `<p style="font-size:13px;color:#666;margin-top:16px">${receiptLines(order, receipt).map(escapeHtml).join('<br>')}</p>`,
+    ),
+  };
+}
+
+/** Internal alerts (English). */
+export function renderTeamAlertEmail(order: EmailOrderSummary, title: string, facts: string[]): RenderedEmail {
+  const enOrder = { ...order, locale: 'en' as const };
+  const head = [`Reference: ${order.ref}`, `Customer: ${order.name} <${order.email}>`, ...facts];
+  return {
+    subject: `${title}: ${order.ref}`,
+    text: [...head, '', textSummary(enOrder)].join('\n'),
+    html: layout('en', `<p><strong>${escapeHtml(title)}</strong></p><p>${head.map(escapeHtml).join('<br>')}</p>` + htmlSummary(enOrder)),
   };
 }

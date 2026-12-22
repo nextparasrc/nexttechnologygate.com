@@ -20,6 +20,11 @@ export const COURSES: ProductConfig[] = [
     coverLabel: { en: 'Machine Learning Foundations' },
     facts: { level: 'beginner', formats: ['pdf', 'epub', 'code'], pages: 420, contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: 'E-book + code templates' }, price: 4999 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'E-book (PDF)', tr: 'E-kitap (PDF)' }, file: 'ml-foundations/machine-learning-foundations.pdf' },
+      { key: 'epub', label: { en: 'E-book (EPUB)', tr: 'E-kitap (EPUB)' }, file: 'ml-foundations/machine-learning-foundations.epub' },
+      { key: 'code', label: { en: 'Code templates (ZIP)', tr: 'Kod şablonları (ZIP)' }, file: 'ml-foundations/machine-learning-foundations-code.zip' },
+    ],
     highlights: {
       en: [
         'Prepare real-world datasets: missing values, categorical encoding, feature scaling and train/test splits',
@@ -82,6 +87,11 @@ export const COURSES: ProductConfig[] = [
     coverLabel: { en: 'Deep Learning with Python' },
     facts: { level: 'intermediate', formats: ['pdf', 'epub', 'code'], pages: 360, contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: 'E-book + code templates' }, price: 4499 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'E-book (PDF)', tr: 'E-kitap (PDF)' }, file: 'deep-learning-python/deep-learning-with-python.pdf' },
+      { key: 'epub', label: { en: 'E-book (EPUB)', tr: 'E-kitap (EPUB)' }, file: 'deep-learning-python/deep-learning-with-python.epub' },
+      { key: 'code', label: { en: 'Code templates (ZIP)', tr: 'Kod şablonları (ZIP)' }, file: 'deep-learning-python/deep-learning-with-python-code.zip' },
+    ],
     highlights: {
       en: [
         'Explain how a neural network learns: forward pass, loss, gradients and backpropagation',
@@ -138,6 +148,11 @@ export const COURSES: ProductConfig[] = [
     coverLabel: { en: 'Data Science with Python' },
     facts: { level: 'beginner', formats: ['pdf', 'epub', 'code'], pages: 300, contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: 'E-book + datasets' }, price: 3999 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'E-book (PDF)', tr: 'E-kitap (PDF)' }, file: 'data-science-python/data-science-with-python.pdf' },
+      { key: 'epub', label: { en: 'E-book (EPUB)', tr: 'E-kitap (EPUB)' }, file: 'data-science-python/data-science-with-python.epub' },
+      { key: 'datasets', label: { en: 'Code and datasets (ZIP)', tr: 'Kod ve veri setleri (ZIP)' }, file: 'data-science-python/data-science-with-python-datasets.zip' },
+    ],
     highlights: {
       en: [
         'Write clean, readable Python for everyday data work',
@@ -191,6 +206,10 @@ export const COURSES: ProductConfig[] = [
     coverLabel: { en: 'Generative AI & Prompting' },
     facts: { level: 'all', formats: ['pdf', 'epub'], pages: 180, contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: 'E-book' }, price: 2999 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'E-book (PDF)', tr: 'E-kitap (PDF)' }, file: 'genai-prompt-engineering/generative-ai-prompt-engineering.pdf' },
+      { key: 'epub', label: { en: 'E-book (EPUB)', tr: 'E-kitap (EPUB)' }, file: 'genai-prompt-engineering/generative-ai-prompt-engineering.epub' },
+    ],
     highlights: {
       en: [
         'Understand what large language models are good at, and where they fail',
@@ -241,6 +260,11 @@ export const COURSES: ProductConfig[] = [
     coverLabel: { en: 'App Development with Flutter' },
     facts: { level: 'beginner', formats: ['pdf', 'epub', 'code'], pages: 340, contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: 'E-book + source code' }, price: 3999 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'E-book (PDF)', tr: 'E-kitap (PDF)' }, file: 'flutter-app-development/app-development-with-flutter.pdf' },
+      { key: 'epub', label: { en: 'E-book (EPUB)', tr: 'E-kitap (EPUB)' }, file: 'flutter-app-development/app-development-with-flutter.epub' },
+      { key: 'source', label: { en: 'Source code (ZIP)', tr: 'Kaynak kod (ZIP)' }, file: 'flutter-app-development/app-development-with-flutter-source.zip' },
+    ],
     highlights: {
       en: [
         'Write Dart confidently, from basics to async programming',

@@ -4,7 +4,7 @@ import node from '@astrojs/node';
 
 // Pages that are per-visitor (cart, checkout, email confirmation) are
 // kept out of the sitemap and marked noindex.
-const NOINDEX_PATHS = ['/cart/', '/checkout/', '/checkout/confirm/'];
+const NOINDEX_PATHS = ['/cart/', '/checkout/', '/checkout/confirm/', '/checkout/complete/', '/download/'];
 
 // Hybrid output: every page is still prerendered to static HTML (served
 // by nginx from dist/client); only routes that opt out with

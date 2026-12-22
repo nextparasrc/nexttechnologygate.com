@@ -37,8 +37,8 @@ export function localisedPath(pathname: string, locale: Locale): string {
  * instead of a 404. Update as new TR pages ship.
  */
 const TRANSLATED_PATHS: Record<Locale, Set<string>> = {
-  en: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/sales-terms']),
-  tr: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/sales-terms']),
+  en: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  tr: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
 };
 
 /**

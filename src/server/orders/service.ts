@@ -1,5 +1,6 @@
 // Order lifecycle: create (pending_verification) → verify email
-// (verified) → … payment and delivery arrive in phase 4.
+// (verified) → enquiry: team follows up | live: payment (payment.ts)
+// → paid → fulfilled / in_progress.
 //
 // Every state change is a conditional UPDATE inside a write transaction,
 // and every step appends to order_events with the client's IP and user
@@ -15,10 +16,12 @@ import {
   renderRequestReceivedEmail,
   renderTeamNotificationEmail,
   renderVerificationEmail,
-  type EmailOrderSummary,
 } from '../email/templates.ts';
 import { enqueueEmail } from '../outbox.ts';
+import type { PaymentProvider } from '../payments/provider.ts';
 import { appendEvent } from './events.ts';
+import { startPayment } from './payment.ts';
+import { loadSummary } from './summary.ts';
 import { CATALOG_VERSION, linesHash, priceLines } from './pricing.ts';
 import { parseOrderRequest, validateCustomer } from './validation.ts';
 
@@ -29,6 +32,10 @@ export interface OrderDeps {
   siteOrigin: string;
   /** Team inbox notified of each verified order. */
   notifyEmail: string;
+  /** Null when payments aren't configured (enquiry mode). */
+  payments: PaymentProvider | null;
+  /** Where digital product files live; null when not configured. */
+  deliverablesDir: string | null;
 }
 
 export interface RequestContext {
@@ -40,7 +47,8 @@ export interface RequestContext {
 export const VERIFICATION_RESEND_COOLDOWN_MS = 60_000;
 
 const VERIFY_TTL_MS = COMMERCE.verificationLinkTtlHours * 60 * 60_000;
-const CONFIRMED_STATUSES = new Set(['verified', 'payment_pending', 'paid', 'fulfilled', 'in_progress']);
+export const PAID_STATUSES = new Set(['paid', 'fulfilled', 'in_progress', 'refunded', 'disputed']);
+const CONFIRMED_STATUSES = new Set(['verified', 'payment_pending', ...PAID_STATUSES]);
 
 // --------------------------------------------------------------- create
 
@@ -202,49 +210,28 @@ function queueVerification(db: Db, orderId: number, deps: OrderDeps, now: Date, 
   appendEvent(db, orderId, 'verification_queued', now, ctx.ip, ctx.ua, { expiresInHours: COMMERCE.verificationLinkTtlHours });
 }
 
-function loadSummary(db: Db, orderId: number): EmailOrderSummary {
-  const order = db.prepare('SELECT ref, name, email, locale, total_minor FROM orders WHERE id = ?').get(orderId) as {
-    ref: string;
-    name: string;
-    email: string;
-    locale: Locale;
-    total_minor: number;
-  };
-  const lines = db
-    .prepare(
-      `SELECT title_snapshot, option_snapshot, quantity, line_total_minor, kind
-       FROM order_lines WHERE order_id = ? ORDER BY id`,
-    )
-    .all(orderId) as { title_snapshot: string; option_snapshot: string; quantity: number; line_total_minor: number; kind: 'digital' | 'service' }[];
-  return {
-    ref: order.ref,
-    name: order.name,
-    email: order.email,
-    locale: order.locale,
-    total: order.total_minor,
-    lines: lines.map((l) => ({
-      title: l.title_snapshot,
-      option: l.option_snapshot,
-      quantity: l.quantity,
-      lineTotal: l.line_total_minor,
-      kind: l.kind,
-    })),
-  };
-}
-
 // --------------------------------------------------------------- verify
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{20,100}$/;
 
-export function verifyEmail(token: unknown, ctx: RequestContext, deps: OrderDeps): VerifyEmailResponse {
+type TokenOutcome =
+  | { ok: false; error: 'invalid' | 'expired' }
+  | { ok: true; orderId: number; orderRef: string; mode: string; status: string };
+
+/**
+ * Consumes a verification token (synchronous, one transaction). For an
+ * already-confirmed order it reports the current state instead, so the
+ * same email link can be used again, e.g. to resume an abandoned payment.
+ */
+function consumeVerificationToken(token: unknown, ctx: RequestContext, deps: OrderDeps): TokenOutcome {
   if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return { ok: false, error: 'invalid' };
   const { db, clock } = deps;
   const now = clock();
 
-  return transaction(db, () => {
+  return transaction(db, (): TokenOutcome => {
     const row = db
       .prepare(
-        `SELECT t.hash, t.expires_at, t.max_uses, t.uses, t.revoked_at, o.id AS order_id, o.ref, o.status,
+        `SELECT t.hash, t.expires_at, t.revoked_at, o.id AS order_id, o.ref, o.status, o.checkout_mode,
                 o.country, o.company, o.notes
          FROM tokens t JOIN orders o ON o.id = t.order_id
          WHERE t.hash = ? AND t.purpose = 'verify'`,
@@ -253,33 +240,43 @@ export function verifyEmail(token: unknown, ctx: RequestContext, deps: OrderDeps
       | {
           hash: string;
           expires_at: string;
-          max_uses: number;
-          uses: number;
           revoked_at: string | null;
           order_id: number;
           ref: string;
           status: string;
+          checkout_mode: string;
           country: string;
           company: string | null;
           notes: string | null;
         }
       | undefined;
-    if (!row) return { ok: false, error: 'invalid' } as const;
+    if (!row) return { ok: false, error: 'invalid' };
+    const outcome = { ok: true as const, orderId: row.order_id, orderRef: row.ref, mode: row.checkout_mode };
 
-    // Already confirmed (second click, or another device): show success again.
-    if (CONFIRMED_STATUSES.has(row.status)) return { ok: true, orderRef: row.ref, next: 'received' } as const;
-    if (row.status !== 'pending_verification') return { ok: false, error: 'expired' } as const;
-    if (row.revoked_at || Date.parse(row.expires_at) <= now.getTime()) return { ok: false, error: 'expired' } as const;
+    // Already confirmed (second click, another device, coming back to pay).
+    if (CONFIRMED_STATUSES.has(row.status)) return { ...outcome, status: row.status };
+    if (row.status !== 'pending_verification') return { ok: false, error: 'expired' };
+    if (row.revoked_at || Date.parse(row.expires_at) <= now.getTime()) return { ok: false, error: 'expired' };
 
+    const live = row.checkout_mode === 'live';
     const used = db
       .prepare('UPDATE tokens SET uses = uses + 1 WHERE hash = ? AND uses < max_uses AND revoked_at IS NULL')
       .run(row.hash);
     const verified = db
       .prepare(
-        `UPDATE orders SET status = 'verified', email_verified_at = ?, verified_ip = ?, verified_ua = ?, updated_at = ?
+        `UPDATE orders SET status = 'verified', email_verified_at = ?, verified_ip = ?, verified_ua = ?, updated_at = ?,
+           expires_at = CASE WHEN ? THEN ? ELSE expires_at END
          WHERE id = ? AND status = 'pending_verification'`,
       )
-      .run(now.toISOString(), ctx.ip, ctx.ua, now.toISOString(), row.order_id);
+      .run(
+        now.toISOString(),
+        ctx.ip,
+        ctx.ua,
+        now.toISOString(),
+        live ? 1 : 0,
+        new Date(now.getTime() + COMMERCE.unpaidOrderTtlHours * 3_600_000).toISOString(),
+        row.order_id,
+      );
     if (used.changes !== 1 || verified.changes !== 1) throw new Error(`verify race on order ${row.ref}`);
 
     db.prepare(`UPDATE tokens SET revoked_at = ? WHERE order_id = ? AND purpose = 'verify' AND hash <> ? AND revoked_at IS NULL`).run(
@@ -289,36 +286,56 @@ export function verifyEmail(token: unknown, ctx: RequestContext, deps: OrderDeps
     );
     appendEvent(db, row.order_id, 'email_verified', now, ctx.ip, ctx.ua, {});
 
-    const summary = loadSummary(db, row.order_id);
-    enqueueEmail(db, now, {
-      orderId: row.order_id,
-      kind: 'request_received',
-      to: summary.email,
-      email: renderRequestReceivedEmail(summary),
-    });
-    enqueueEmail(db, now, {
-      orderId: row.order_id,
-      kind: 'team_notification',
-      to: deps.notifyEmail,
-      email: renderTeamNotificationEmail(summary, { country: row.country, company: row.company, notes: row.notes, ip: ctx.ip }),
-    });
-    return { ok: true, orderRef: row.ref, next: 'received' } as const;
+    // Enquiry mode: the request is complete; tell the customer and the team.
+    // Live mode: nothing to send until payment succeeds.
+    if (!live) {
+      const summary = loadSummary(db, row.order_id);
+      enqueueEmail(db, now, { orderId: row.order_id, kind: 'request_received', to: summary.email, email: renderRequestReceivedEmail(summary) });
+      enqueueEmail(db, now, {
+        orderId: row.order_id,
+        kind: 'team_notification',
+        to: deps.notifyEmail,
+        email: renderTeamNotificationEmail(summary, { country: row.country, company: row.company, notes: row.notes, ip: ctx.ip }),
+      });
+    }
+    return { ...outcome, status: 'verified' };
   });
+}
+
+/**
+ * The confirmation page's call: verifies the email, then (live mode)
+ * hands over to payment. Async because creating a payment session is a
+ * network call, which must never happen inside a DB transaction.
+ */
+export async function verifyEmail(token: unknown, ctx: RequestContext, deps: OrderDeps): Promise<VerifyEmailResponse> {
+  const outcome = consumeVerificationToken(token, ctx, deps);
+  if (!outcome.ok) return outcome;
+  if (outcome.mode !== 'live') return { ok: true, orderRef: outcome.orderRef, next: 'received' };
+  if (PAID_STATUSES.has(outcome.status)) return { ok: true, orderRef: outcome.orderRef, next: 'paid' };
+  return startPayment(outcome.orderId, ctx, deps);
 }
 
 // --------------------------------------------------------------- expiry
 
-/** Marks unverified orders past their deadline as expired. Returns how many. */
+/**
+ * Marks orders past their deadline as expired: unverified orders, and in
+ * live mode verified-but-unpaid ones. Enquiry orders that were verified
+ * never expire here: the team follows those up by hand.
+ */
 export function expireStaleOrders(db: Db, clock: () => Date): number {
   const now = clock();
   return transaction(db, () => {
     const stale = db
-      .prepare(`SELECT id FROM orders WHERE status = 'pending_verification' AND expires_at <= ?`)
+      .prepare(
+        `SELECT id FROM orders
+         WHERE expires_at <= ? AND (status = 'pending_verification'
+           OR (checkout_mode = 'live' AND status IN ('verified', 'payment_pending')))`,
+      )
       .all(now.toISOString()) as { id: number }[];
     let count = 0;
     for (const { id } of stale) {
       const result = db
-        .prepare(`UPDATE orders SET status = 'expired', updated_at = ? WHERE id = ? AND status = 'pending_verification'`)
+        .prepare(`UPDATE orders SET status = 'expired', updated_at = ? WHERE id = ? AND status IN ('pending_verification', 'verified', 'payment_pending')`)
         .run(now.toISOString(), id);
       if (result.changes === 1) {
         appendEvent(db, id, 'order_expired', now, null, null, {});

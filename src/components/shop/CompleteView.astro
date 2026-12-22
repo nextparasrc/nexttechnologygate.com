@@ -1,0 +1,82 @@
+---
+// /checkout/complete: where the hosted payment page returns the customer.
+// Shows the same text to everyone: whether an order is paid is decided
+// only by the provider's webhook, never by arriving on this page.
+import '../../styles/shop.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SHOP_STRINGS } from '../../i18n/shop';
+import { localisedPath, type Locale } from '../../i18n';
+
+export interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = SHOP_STRINGS[locale].complete;
+const productsUrl = localisedPath('/products', locale);
+---
+
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
+  <section class="section section--tight">
+    <div class="container complete" data-complete>
+      <div class="shop-notice shop-notice--success complete__panel" data-state="success">
+        <div class="meta complete__meta-success">{s.successMeta}</div>
+        <h1 class="complete__title">{s.successTitle}</h1>
+        <p>{s.successBody}</p>
+        <p class="complete__ref" data-ref-row hidden>{s.reference}: <span class="mono" data-ref></span></p>
+        <a href={productsUrl} class="shop-btn shop-btn--ghost shop-btn--sm complete__cta">{s.backToProducts}</a>
+      </div>
+      <div class="shop-notice complete__panel" data-state="cancelled" hidden>
+        <div class="meta">{s.cancelledMeta}</div>
+        <h1 class="complete__title">{s.cancelledTitle}</h1>
+        <p>{s.cancelledBody}</p>
+        <p class="complete__ref" data-ref-row hidden>{s.reference}: <span class="mono" data-ref></span></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .complete {
+    max-width: 720px;
+  }
+  .complete__panel {
+    padding: 28px;
+  }
+  .complete__panel p {
+    color: var(--text-mute);
+  }
+  .complete__title {
+    font-size: clamp(32px, 4vw, 44px);
+    margin: 12px 0 16px;
+  }
+  .complete__meta-success {
+    color: rgb(var(--glow-green));
+  }
+  .complete__ref {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+  .complete__cta {
+    margin-top: 22px;
+  }
+</style>
+
+<script>
+  import { clearCart } from '../../lib/cart-client';
+
+  const root = document.querySelector<HTMLElement>('[data-complete]');
+  if (root) {
+    const params = new URLSearchParams(window.location.search);
+    const cancelled = params.get('status') === 'cancelled';
+    const ref = params.get('ref');
+    root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => {
+      el.hidden = el.dataset.state !== (cancelled ? 'cancelled' : 'success');
+    });
+    if (ref && /^[A-Z]{2,5}-\d{8}-[A-Z0-9]{4,10}$/.test(ref)) {
+      root.querySelectorAll('[data-ref]').forEach((el) => (el.textContent = ref));
+      root.querySelectorAll<HTMLElement>('[data-ref-row]').forEach((el) => (el.hidden = false));
+    }
+    if (!cancelled) clearCart();
+  }
+</script>

@@ -11,13 +11,14 @@
  * - `enquiry` — no payment is taken. The order is recorded and the
  *   customer's email verified; the team follows up from `ordersEmail`.
  *   This is the current mode: the catalogue is live, sales are not.
+ * - `live`    — verified email → card payment (hosted by the payment
+ *   provider, 3-D Secure) → automatic delivery of digital products and
+ *   scope confirmation for services. Needs payment and deliverables
+ *   configuration on the server (see src/server/env.ts).
  * - `closed`  — the cart works but the checkout form is replaced by a
  *   "checkout is not open yet" notice.
- *
- * `live` (verified email → card payment with 3-D Secure → automatic
- * delivery) arrives with the backend phases. See docs/commerce-plan.md.
  */
-export type CheckoutMode = 'enquiry' | 'closed';
+export type CheckoutMode = 'enquiry' | 'live' | 'closed';
 
 export const COMMERCE = {
   /** ISO 4217. All catalogue prices are integer minor units of this. */
@@ -49,6 +50,16 @@ export const COMMERCE = {
   /** Digital download links: lifetime and downloads allowed per link. */
   downloadLinkTtlDays: 7,
   downloadLinkMaxUses: 5,
+
+  /** A customer can ask for fresh download links this often, this many times per order. */
+  downloadResendCooldownMinutes: 10,
+  downloadMaxResends: 5,
+
+  /** Lifetime of one hosted payment page; a new one is created on the next attempt. */
+  paymentSessionTtlMinutes: 60,
+
+  /** A verified but unpaid order (live mode) expires after this long. */
+  unpaidOrderTtlHours: 72,
 } as const;
 
 /** BCP 47 tag used for number/currency formatting per site locale. */

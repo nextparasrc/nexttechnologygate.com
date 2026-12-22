@@ -8,12 +8,15 @@ import { createLogMailer, createPostmarkMailer, type Mailer } from './email/mail
 import { parseEnv, type ServerEnv } from './env.ts';
 import { dispatchDueEmails } from './outbox.ts';
 import { expireStaleOrders, type OrderDeps } from './orders/service.ts';
+import type { PaymentProvider } from './payments/provider.ts';
+import { createStripeProvider } from './payments/stripe.ts';
 import { RateLimiter } from './ratelimit.ts';
 
 export interface Runtime {
   env: ServerEnv;
   db: Db;
   mailer: Mailer;
+  payments: PaymentProvider | null;
   clock: () => Date;
   limiter: RateLimiter;
   orderDeps: OrderDeps;
@@ -29,6 +32,7 @@ export function createRuntime(options: {
   env: ServerEnv;
   db?: Db;
   mailer?: Mailer;
+  payments?: PaymentProvider | null;
   clock?: () => Date;
   startWorker?: boolean;
 }): Runtime {
@@ -40,6 +44,16 @@ export function createRuntime(options: {
     (env.MAIL_TRANSPORT === 'postmark'
       ? createPostmarkMailer({ token: env.POSTMARK_SERVER_TOKEN!, from: env.MAIL_FROM, messageStream: env.POSTMARK_MESSAGE_STREAM })
       : createLogMailer());
+  const payments =
+    options.payments !== undefined
+      ? options.payments
+      : env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET
+        ? createStripeProvider({
+            secretKey: env.STRIPE_SECRET_KEY,
+            webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+            apiBase: env.STRIPE_API_BASE,
+          })
+        : null;
 
   // One worker pass at a time: a kick during a running pass just asks
   // for another pass afterwards, so nothing is missed and nothing overlaps.
@@ -76,7 +90,15 @@ export function createRuntime(options: {
     mailer,
     clock,
     limiter: new RateLimiter(() => clock().getTime()),
-    orderDeps: { db, clock, siteOrigin: env.siteOrigin, notifyEmail: env.ORDERS_NOTIFY_EMAIL },
+    payments,
+    orderDeps: {
+      db,
+      clock,
+      siteOrigin: env.siteOrigin,
+      notifyEmail: env.ORDERS_NOTIFY_EMAIL,
+      payments,
+      deliverablesDir: env.DELIVERABLES_DIR ?? null,
+    },
     kick: () => void runWorker(),
   };
 }

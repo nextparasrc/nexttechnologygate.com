@@ -53,6 +53,18 @@ export interface CategoryConfig {
   summary: Localized;
 }
 
+/** A file delivered for a digital product. */
+export interface Deliverable {
+  /** Stable key, unique within the product. Recorded with each download. */
+  key: string;
+  label: Localized;
+  /**
+   * Path relative to the server's DELIVERABLES_DIR (never served by
+   * nginx; streamed by the download API after checks).
+   */
+  file: string;
+}
+
 export interface ProductOption {
   /** Stable — stored in customers' carts. Never rename once live. */
   id: string;
@@ -98,6 +110,8 @@ export interface ProductConfig {
    * projects where buying several is almost certainly a mistake.
    */
   maxQuantity?: number;
+  /** Digital products only: the files the customer receives. */
+  deliverables?: Deliverable[];
   highlights: Localized<string[]>;
   curriculum?: CurriculumModule[];
   requirements?: Localized<string[]>;

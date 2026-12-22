@@ -17,7 +17,7 @@ export interface Props {
 const { locale } = Astro.props;
 const s = SHOP_STRINGS[locale].confirm;
 const cartUrl = localisedPath('/cart', locale);
-const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEmail), working: s.working };
+const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEmail), working: s.working, redirecting: s.redirecting };
 ---
 
 <BaseLayout title={s.title} active="cart" locale={locale} noindex>
@@ -40,6 +40,12 @@ const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEma
         <h1 class="confirm__title">{s.successTitle}</h1>
         <p>{s.successBody}</p>
         <p class="confirm__ref">{s.reference}: <span class="mono" data-confirm-ref></span></p>
+      </div>
+
+      <div class="shop-notice shop-notice--success confirm__panel" data-state="paid" hidden tabindex="-1">
+        <h1 class="confirm__title">{s.paidTitle}</h1>
+        <p>{s.paidBody}</p>
+        <p class="confirm__ref">{s.reference}: <span class="mono" data-confirm-paid-ref></span></p>
       </div>
 
       <div class="shop-notice confirm__panel" data-state="expired" hidden tabindex="-1">
@@ -101,7 +107,7 @@ const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEma
     const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
     if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
 
-    const show = (state: 'ready' | 'success' | 'expired' | 'invalid') => {
+    const show = (state: 'ready' | 'success' | 'paid' | 'expired' | 'invalid') => {
       root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
       if (state !== 'ready') root.querySelector<HTMLElement>(`[data-state="${state}"]`)?.focus();
     };
@@ -122,6 +128,19 @@ const messages = { rateLimited: s.rateLimited, error: s.error(COMMERCE.ordersEma
           signal: AbortSignal.timeout(20_000),
         });
         const data = (await response.json().catch(() => null)) as VerifyEmailResponse | null;
+        if (data?.ok && data.next === 'payment') {
+          // Hosted payment page (live mode). Keep the button disabled while leaving.
+          button.textContent = messages.redirecting ?? '';
+          clearCart();
+          window.location.assign(data.url);
+          return;
+        }
+        if (data?.ok && data.next === 'paid') {
+          root.querySelector('[data-confirm-paid-ref]')!.textContent = data.orderRef;
+          clearCart();
+          show('paid');
+          return;
+        }
         if (data?.ok) {
           root.querySelector('[data-confirm-ref]')!.textContent = data.orderRef;
           clearCart();

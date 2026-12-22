@@ -15,7 +15,19 @@ export type OrderEventType =
   | 'email_bounced'
   | 'email_opened'
   | 'email_spam_complaint'
-  | 'order_expired';
+  | 'order_expired'
+  | 'payment_session_created'
+  | 'payment_session_failed'
+  | 'payment_session_expired'
+  | 'payment_succeeded'
+  | 'payment_amount_mismatch'
+  | 'delivery_queued'
+  | 'delivery_blocked'
+  | 'download_links_resent'
+  | 'file_downloaded'
+  | 'refund'
+  | 'dispute_opened'
+  | 'dispute_closed';
 
 /** Appends to the append-only trail (UPDATE/DELETE are blocked by triggers). */
 export function appendEvent(

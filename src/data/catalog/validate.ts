@@ -59,6 +59,24 @@ export function validateCatalog(categories: CategoryConfig[], products: ProductC
       }
     }
 
+    const kind = kindByCategory.get(product.category);
+    if (kind === 'service' && product.deliverables?.length) {
+      errors.push(`${at}: services have no deliverables (they are delivered by the team)`);
+    }
+    if (kind === 'digital' && product.status === 'active' && !product.deliverables?.length) {
+      errors.push(`${at}: active digital products need at least one deliverable`);
+    }
+    const fileKeys = new Set<string>();
+    for (const d of product.deliverables ?? []) {
+      if (!ID_PATTERN.test(d.key)) errors.push(`${at}: deliverable key "${d.key}" must be lowercase kebab-case`);
+      if (fileKeys.has(d.key)) errors.push(`${at}: duplicate deliverable key "${d.key}"`);
+      fileKeys.add(d.key);
+      // Relative, no traversal, no hidden files: the download API joins this to DELIVERABLES_DIR.
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/.test(d.file) || d.file.includes('..')) {
+        errors.push(`${at}: deliverable file "${d.file}" must be a plain relative path`);
+      }
+    }
+
     for (const module of product.curriculum ?? []) {
       if (!Number.isInteger(module.lessons) || module.lessons <= 0) {
         errors.push(`${at}: curriculum module "${module.title.en}" needs a positive lesson count`);

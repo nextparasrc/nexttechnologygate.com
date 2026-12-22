@@ -18,6 +18,10 @@ export const DIGITAL_PRODUCTS: ProductConfig[] = [
     coverLabel: { en: 'Business Prompt Pack' },
     facts: { level: 'all', formats: ['pdf', 'zip'], contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: '300 prompts' }, price: 1900 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'Prompt library (PDF)', tr: 'Prompt kütüphanesi (PDF)' }, file: 'prompt-pack-business/business-operations-prompt-pack.pdf' },
+      { key: 'library', label: { en: 'Prompt library (CSV + TXT, ZIP)', tr: 'Prompt kütüphanesi (CSV + TXT, ZIP)' }, file: 'prompt-pack-business/business-operations-prompt-pack.zip' },
+    ],
     highlights: {
       en: [
         '300 prompts across 12 business functions',
@@ -45,6 +49,10 @@ export const DIGITAL_PRODUCTS: ProductConfig[] = [
     coverLabel: { en: 'Marketing Prompt Pack' },
     facts: { level: 'all', formats: ['pdf', 'zip'], contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: '250 prompts' }, price: 1900 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'Prompt library (PDF)', tr: 'Prompt kütüphanesi (PDF)' }, file: 'prompt-pack-marketing/marketing-content-prompt-pack.pdf' },
+      { key: 'library', label: { en: 'Prompt library (CSV + TXT, ZIP)', tr: 'Prompt kütüphanesi (CSV + TXT, ZIP)' }, file: 'prompt-pack-marketing/marketing-content-prompt-pack.zip' },
+    ],
     highlights: {
       en: [
         '250 prompts grouped by awareness, consideration and conversion',
@@ -71,6 +79,10 @@ export const DIGITAL_PRODUCTS: ProductConfig[] = [
     coverLabel: { en: 'Developer Prompt Pack' },
     facts: { level: 'intermediate', formats: ['pdf', 'zip'], contentLanguage: 'en' },
     options: [{ id: 'standard', label: { en: '200 prompts' }, price: 2400 }],
+    deliverables: [
+      { key: 'pdf', label: { en: 'Prompt library (PDF)', tr: 'Prompt kütüphanesi (PDF)' }, file: 'prompt-pack-developers/developer-prompt-pack.pdf' },
+      { key: 'library', label: { en: 'Prompt library (CSV + TXT, ZIP)', tr: 'Prompt kütüphanesi (CSV + TXT, ZIP)' }, file: 'prompt-pack-developers/developer-prompt-pack.zip' },
+    ],
     highlights: {
       en: [
         '200 prompts across the software development lifecycle',
@@ -98,6 +110,9 @@ export const DIGITAL_PRODUCTS: ProductConfig[] = [
     coverLabel: { en: 'Social Video Templates' },
     facts: { level: 'all', formats: ['templates', 'mp4', 'zip'] },
     options: [{ id: 'standard', label: { en: '40 templates' }, price: 2900 }],
+    deliverables: [
+      { key: 'templates', label: { en: 'Templates and previews (ZIP)', tr: 'Şablonlar ve önizlemeler (ZIP)' }, file: 'video-templates-social/social-media-video-templates.zip' },
+    ],
     highlights: {
       en: [
         '40 vertical templates: hooks, product showcases, testimonials, tips and announcements',
@@ -124,6 +139,9 @@ export const DIGITAL_PRODUCTS: ProductConfig[] = [
     coverLabel: { en: 'Business Video Templates' },
     facts: { level: 'all', formats: ['templates', 'mp4', 'zip'] },
     options: [{ id: 'standard', label: { en: '25 templates' }, price: 3900 }],
+    deliverables: [
+      { key: 'templates', label: { en: 'Templates and previews (ZIP)', tr: 'Şablonlar ve önizlemeler (ZIP)' }, file: 'video-templates-business/business-presentation-video-templates.zip' },
+    ],
     highlights: {
       en: [
         '25 templates in 16:9, with matching 1:1 and 9:16 cut-downs',

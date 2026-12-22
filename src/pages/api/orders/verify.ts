@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
 
     const body = (await readJson(request, MAX_REQUEST_BYTES)) as { token?: unknown } | null;
-    const result = verifyEmail(body?.token, { ip, ua: userAgent(request) }, rt.orderDeps);
+    const result = await verifyEmail(body?.token, { ip, ua: userAgent(request) }, rt.orderDeps);
     if (result.ok) rt.kick();
     return json(result.ok ? 200 : STATUS[result.error], result);
   } catch (error) {
