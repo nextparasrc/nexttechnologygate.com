@@ -5,12 +5,15 @@
 //
 // RULE: never edit a published text in place. Change the wording, bump
 // `version` (ISO date), and keep the old version in `history` so orders
-// placed under it can still be resolved.
+// placed under it can still be resolved. A material change to a linked
+// document (e.g. the Sales Terms) also needs a version bump here, since
+// the version is what records which terms the customer accepted.
 //
 // Tokens {salesTerms} and {privacy} are rendered as links.
 
 import type { Localized, ProductKind } from './catalog/index.ts';
 import { COMMERCE } from './commerce.ts';
+import { localisedPath, type Locale } from '../i18n/index.ts';
 
 export type ConsentKey = 'terms' | 'digitalWaiver';
 
@@ -59,6 +62,33 @@ export const CONSENT_LINKS = {
   salesTerms: { path: '/sales-terms', label: { en: 'Sales Terms', tr: 'Satış Koşulları' } },
   privacy: { path: '/privacy', label: { en: 'Privacy Policy', tr: 'Gizlilik Politikası' } },
 } as const;
+
+type ConsentLinkKey = keyof typeof CONSENT_LINKS;
+export type ConsentPart = { text: string } | { href: string; label: string };
+
+/**
+ * Splits consent text into plain text and links, for the given locale.
+ * The single source for how tokens become links: the checkout renders
+ * these parts, and the server stores consentPlainText() of the same parts.
+ */
+export function consentParts(text: string, locale: Locale): ConsentPart[] {
+  return text
+    .split(/(\{(?:salesTerms|privacy)\})/)
+    .filter((part) => part !== '')
+    .map((part) => {
+      const key = part.match(/^\{(salesTerms|privacy)\}$/)?.[1] as ConsentLinkKey | undefined;
+      if (!key) return { text: part };
+      const link = CONSENT_LINKS[key];
+      return { href: localisedPath(link.path, locale), label: link.label[locale] };
+    });
+}
+
+/** The wording exactly as displayed, with each link's target in brackets. */
+export function consentPlainText(text: string, locale: Locale): string {
+  return consentParts(text, locale)
+    .map((p) => ('href' in p ? `${p.label} [${p.href}]` : p.text))
+    .join('');
+}
 
 /** Consents that apply to a cart containing the given product kinds. */
 export function consentsFor(kinds: Iterable<ProductKind>): ConsentConfig[] {

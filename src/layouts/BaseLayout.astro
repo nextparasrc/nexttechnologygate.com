@@ -27,6 +27,8 @@ export interface Props {
   /** Locale of the current page. Defaults to the site's default
    *  (EN). TR pages under /tr/* pass 'tr' explicitly. */
   locale?: Locale;
+  /** Per-visitor pages (cart, checkout, confirmation) stay out of search results. */
+  noindex?: boolean;
 }
 
 const {
@@ -36,6 +38,7 @@ const {
   ogImage = '/og/site.png',
   jsonLd = [],
   locale = DEFAULT_LOCALE,
+  noindex = false,
 } = Astro.props;
 
 const strings = STRINGS[locale];
@@ -123,6 +126,7 @@ const catalogIndex = JSON.stringify(buildCatalogIndex()).replace(/</g, '\\u003c'
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     {alternates.map((a) => (
       <link rel="alternate" hreflang={a.hreflang} href={a.href} />

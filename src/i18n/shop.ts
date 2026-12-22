@@ -23,6 +23,9 @@ export interface ShopStrings {
     sectionNote: Record<ProductKind, string>;
     metaDescription: string;
   };
+  footer: {
+    salesTerms: string;
+  };
   home: {
     meta: string;
     headline: string;
@@ -86,6 +89,26 @@ export interface ShopStrings {
     increase: string;
     pruned: string;
   };
+  confirm: {
+    title: string;
+    meta: string;
+    headline: string;
+    body: string;
+    button: string;
+    working: string;
+    successMeta: string;
+    successTitle: string;
+    successBody: string;
+    reference: string;
+    expiredTitle: string;
+    expiredBody: string;
+    invalidTitle: string;
+    invalidBody: string;
+    restart: string;
+    rateLimited: string;
+    error: (email: string) => string;
+    noscript: string;
+  };
   checkout: {
     title: string;
     meta: string;
@@ -118,6 +141,7 @@ export interface ShopStrings {
       emailMismatch: string;
       consent: string;
       priceChanged: string;
+      stale: string;
       reload: string;
       rateLimited: string;
       unavailable: string;
@@ -150,6 +174,7 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       metaDescription:
         'Courses, e-books, prompt packs, one-on-one training, software development and AI content production from Next Technology Gate.',
     },
+    footer: { salesTerms: 'Sales Terms' },
     home: {
       meta: 'Products & Services',
       headline: 'Learn it, or have us build it.',
@@ -240,6 +265,26 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       increase: 'Increase quantity',
       pruned: 'Some items are no longer available and were removed from your cart.',
     },
+    confirm: {
+      title: 'Confirm your email · Next Technology Gate',
+      meta: 'One last step',
+      headline: 'Confirm your email',
+      body: 'Press the button below to confirm your email address and send your order.',
+      button: 'Confirm my email',
+      working: 'Confirming…',
+      successMeta: 'Confirmed',
+      successTitle: 'Order request received',
+      successBody: `Thank you. Your email is confirmed and we’ve sent you a copy of your order. We’ll reply within ${days} business days to confirm it and arrange payment. Nothing has been charged.`,
+      reference: 'Order reference',
+      expiredTitle: 'This link has expired',
+      expiredBody: `Confirmation links are valid for ${verifyHours} hours. Please place your order again; your cart is still saved in the browser you used.`,
+      invalidTitle: 'This link isn’t valid',
+      invalidBody: 'It may have been copied incompletely or replaced by a newer link. Please use the most recent email we sent, or place your order again.',
+      restart: 'Go to cart',
+      rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
+      error: (email) => `Something went wrong. Please try again, or email ${email}.`,
+      noscript: 'Confirming your email needs JavaScript. Please enable it and reload this page.',
+    },
     checkout: {
       title: 'Checkout · Next Technology Gate',
       meta: 'Checkout',
@@ -272,6 +317,7 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
         emailMismatch: 'The two email addresses don’t match.',
         consent: 'Please tick this box to continue.',
         priceChanged: 'Prices have changed since this page was loaded. Please reload to see the current total.',
+        stale: 'This page is out of date. Please reload it and try again.',
         reload: 'Reload',
         rateLimited: 'Too many attempts. Please wait a few minutes and try again.',
         unavailable: 'Some items in your cart are no longer available. Please review your cart.',
@@ -304,6 +350,7 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       metaDescription:
         'Next Technology Gate’ten kurslar, e-kitaplar, prompt paketleri, birebir eğitim, yazılım geliştirme ve AI içerik üretimi.',
     },
+    footer: { salesTerms: 'Satış Koşulları' },
     home: {
       meta: 'Ürünler ve Hizmetler',
       headline: 'Öğrenin ya da bizim için yapalım.',
@@ -393,6 +440,26 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
       increase: 'Adedi artır',
       pruned: 'Bazı ürünler artık mevcut değil ve sepetinizden kaldırıldı.',
     },
+    confirm: {
+      title: 'E-postanızı doğrulayın · Next Technology Gate',
+      meta: 'Son adım',
+      headline: 'E-postanızı doğrulayın',
+      body: 'E-posta adresinizi doğrulamak ve siparişinizi göndermek için aşağıdaki düğmeye basın.',
+      button: 'E-postamı doğrula',
+      working: 'Doğrulanıyor…',
+      successMeta: 'Doğrulandı',
+      successTitle: 'Sipariş talebiniz alındı',
+      successBody: `Teşekkürler. E-postanız doğrulandı ve siparişinizin bir kopyasını size gönderdik. Siparişinizi onaylamak ve ödemeyi ayarlamak için ${days} iş günü içinde size dönüş yapacağız. Herhangi bir ücret alınmadı.`,
+      reference: 'Sipariş numarası',
+      expiredTitle: 'Bu bağlantının süresi doldu',
+      expiredBody: `Doğrulama bağlantıları ${verifyHours} saat geçerlidir. Lütfen siparişinizi yeniden verin; sepetiniz kullandığınız tarayıcıda kayıtlı.`,
+      invalidTitle: 'Bu bağlantı geçerli değil',
+      invalidBody: 'Eksik kopyalanmış veya daha yeni bir bağlantıyla değiştirilmiş olabilir. Lütfen gönderdiğimiz en son e-postayı kullanın veya siparişinizi yeniden verin.',
+      restart: 'Sepete git',
+      rateLimited: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.',
+      error: (email) => `Bir sorun oluştu. Lütfen tekrar deneyin veya ${email} adresine e-posta gönderin.`,
+      noscript: 'E-postanızı doğrulamak için JavaScript gerekir. Lütfen etkinleştirip sayfayı yenileyin.',
+    },
     checkout: {
       title: 'Ödeme · Next Technology Gate',
       meta: 'Ödeme',
@@ -425,6 +492,7 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
         emailMismatch: 'İki e-posta adresi eşleşmiyor.',
         consent: 'Devam etmek için lütfen bu kutuyu işaretleyin.',
         priceChanged: 'Sayfa yüklendikten sonra fiyatlar değişti. Güncel toplamı görmek için lütfen sayfayı yenileyin.',
+        stale: 'Bu sayfa güncel değil. Lütfen sayfayı yenileyip tekrar deneyin.',
         reload: 'Yenile',
         rateLimited: 'Çok fazla deneme yapıldı. Lütfen birkaç dakika bekleyip tekrar deneyin.',
         unavailable: 'Sepetinizdeki bazı ürünler artık mevcut değil. Lütfen sepetinizi kontrol edin.',

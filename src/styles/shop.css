@@ -342,3 +342,7 @@ select.shop-input option { background: var(--bg-elevated); color: var(--text); f
 .shop-status[data-tone='success'] { color: rgb(var(--glow-green)); }
 .shop-status[data-tone='error'] { color: #f87171; }
 .shop-status a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Result panels receive focus programmatically (for screen readers);
+   they aren't interactive, so no focus ring. */
+.shop-notice[tabindex='-1']:focus { outline: none; }

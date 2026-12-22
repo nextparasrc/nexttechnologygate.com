@@ -159,6 +159,11 @@ export function removeFromCart(productId: string, optionId: string): void {
   writeCart(readCart().filter((l) => !(l.productId === productId && l.optionId === optionId)));
 }
 
+/** Empties the cart (after an order is confirmed). */
+export function clearCart(): void {
+  writeCart([]);
+}
+
 /** Total number of units in the cart. */
 export function cartCount(): number {
   return readCart().reduce((sum, l) => sum + l.quantity, 0);

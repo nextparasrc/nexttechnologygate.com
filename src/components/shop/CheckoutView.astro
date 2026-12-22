@@ -6,7 +6,7 @@ import '../../styles/shop.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CatalogPayload from './CatalogPayload.astro';
 import { CHECKOUT_COUNTRIES, COMMERCE } from '../../data/commerce';
-import { CONSENTS, CONSENT_LINKS } from '../../data/consents';
+import { CONSENTS, consentParts } from '../../data/consents';
 import { SHOP_STRINGS } from '../../i18n/shop';
 import { STRINGS, localisedPath, type Locale } from '../../i18n';
 import { text } from '../../lib/catalog';
@@ -29,19 +29,11 @@ const countries = CHECKOUT_COUNTRIES.map((code) => ({ code, name: regionNames.of
   a.name.localeCompare(b.name, STRINGS[locale].htmlLang),
 );
 
-// Consent text with {salesTerms}/{privacy} tokens split into text + links.
 const consents = CONSENTS.map((c) => ({
   key: c.key,
   version: c.current.version,
   requiredFor: c.requiredFor.join(' '),
-  parts: text(c.current.text, locale)
-    .split(/(\{salesTerms\}|\{privacy\})/)
-    .map((part) => {
-      const token = part.match(/^\{(salesTerms|privacy)\}$/)?.[1] as keyof typeof CONSENT_LINKS | undefined;
-      return token
-        ? { href: localisedPath(CONSENT_LINKS[token].path, locale), label: text(CONSENT_LINKS[token].label, locale) }
-        : { text: part };
-    }),
+  parts: consentParts(text(c.current.text, locale), locale),
 }));
 
 const errorMessages = {
@@ -52,6 +44,7 @@ const errorMessages = {
   consent: s.errors.consent,
   invalid: s.errors.invalid,
   priceChanged: s.errors.priceChanged,
+  stale: s.errors.stale,
   rateLimited: s.errors.rateLimited,
   unavailable: s.errors.unavailable,
   generic: s.errors.generic(COMMERCE.ordersEmail),
@@ -59,7 +52,7 @@ const errorMessages = {
 };
 ---
 
-<BaseLayout title={s.title} active="cart" locale={locale}>
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
   <CatalogPayload locale={locale} />
   <section class="section section--tight">
     <div class="container">
@@ -602,6 +595,9 @@ const errorMessages = {
               break;
             case 'price_changed':
               showBanner(messages.priceChanged!, true);
+              break;
+            case 'stale':
+              showBanner(messages.stale!, true);
               break;
             case 'unavailable':
               showBanner(messages.unavailable!, true);

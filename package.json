@@ -9,17 +9,23 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "images:prompts": "node scripts/image-prompts.ts"
+    "images:prompts": "node scripts/image-prompts.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "node --disable-warning=ExperimentalWarning dist/server/entry.mjs"
   },
   "dependencies": {
+    "@astrojs/node": "^8.3.4",
     "@astrojs/sitemap": "^3.2.1",
     "astro": "^4.16.0",
-    "three": "^0.185.1"
+    "three": "^0.185.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@types/three": "^0.185.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.7"
   },
   "engines": {
     "node": ">=22.18"

@@ -9,7 +9,7 @@ Built to satisfy Apple Developer Program enrollment requirements (per `docs/Next
 - **[Astro](https://astro.build/)** — static site generator; zero JS by default; MDX-friendly content collections for the legal documents.
 - **Vanilla CSS** with design tokens (`src/styles/globals.css`) — no Tailwind, no CSS framework runtime.
 - **No external fonts / images / analytics** — the site loads no third-party resources, which removes the cookie-consent-banner obligation entirely.
-- **Output:** pure static HTML/CSS deployed to a Hetzner nginx vhost.
+- **Output:** prerendered HTML/CSS served by nginx, plus a small Node API server (`/api/*`, SQLite) for orders.
 
 ## Run
 
@@ -56,19 +56,49 @@ Legal content lives in `src/content/legal/*.md` and is mirrored from the source-
 
 ## Deploying to Hetzner
 
-The plan (`docs/NextTechnologyGate_Website_Plan.md` §3) targets an existing Hetzner VPS with nginx + certbot. Minimum viable deploy:
+The build has two parts (Astro hybrid output):
+
+- `dist/client/`: every page, prerendered. nginx serves these files directly.
+- `dist/server/entry.mjs`: the small Node API server for `/api/*` (orders, email verification, Postmark webhook, health). It needs Node ≥ 22.18 and a writable directory for the SQLite database.
 
 ```bash
-# on the Hetzner box
-sudo mkdir -p /var/www/nexttechnologygate
-sudo chown deploy:deploy /var/www/nexttechnologygate
+# on the Hetzner box (once)
+sudo mkdir -p /var/www/nexttechnologygate /var/lib/ntg /etc/ntg
+sudo chown deploy:deploy /var/www/nexttechnologygate /var/lib/ntg
+sudo cp .env.example /etc/ntg/shop.env   # then edit: NODE_ENV=production, SITE_URL=https://nexttechnologygate.com,
+                                         # SHOP_DATABASE_PATH=/var/lib/ntg/shop.db, MAIL_TRANSPORT=postmark, tokens, TRUST_PROXY=1
+sudo chmod 600 /etc/ntg/shop.env
+```
 
-# nginx vhost — /etc/nginx/sites-available/nexttechnologygate
+systemd unit, `/etc/systemd/system/ntg-shop.service`:
+
+```ini
+[Unit]
+Description=Next Technology Gate shop API
+After=network.target
+
+[Service]
+User=deploy
+WorkingDirectory=/var/www/nexttechnologygate
+EnvironmentFile=/etc/ntg/shop.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/entry.mjs
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ntg
+
+[Install]
+WantedBy=multi-user.target
+```
+
+nginx vhost, `/etc/nginx/sites-available/nexttechnologygate`:
+
+```nginx
 server {
   listen 443 ssl http2;
   server_name nexttechnologygate.com www.nexttechnologygate.com;
 
-  root /var/www/nexttechnologygate;
+  root /var/www/nexttechnologygate/client;
   index index.html;
 
   ssl_certificate     /etc/letsencrypt/live/nexttechnologygate.com/fullchain.pem;
@@ -79,10 +109,18 @@ server {
   add_header X-Content-Type-Options "nosniff" always;
   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
   add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
-  add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" always;
+  add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" always;
 
   location / {
     try_files $uri $uri/ $uri.html /404.html;
+  }
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:4322;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;   # the API trusts only this header (TRUST_PROXY=1)
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 300k;
   }
 
   location = /health {
@@ -92,14 +130,35 @@ server {
 }
 ```
 
-Then deploy from CI:
+Deploy from CI:
 
 ```bash
-pnpm build
-rsync -avz --delete dist/ deploy@hetzner:/var/www/nexttechnologygate/
+pnpm install --frozen-lockfile && pnpm test && pnpm build
+# dist/ becomes client/ + server/; the server bundle resolves zod and the
+# Astro runtime from node_modules, so ship the manifest too. node_modules
+# on the box is excluded from --delete and rebuilt from the lockfile.
+rsync -avz --delete --exclude node_modules dist/ package.json pnpm-lock.yaml deploy@hetzner:/var/www/nexttechnologygate/
+ssh deploy@hetzner 'cd /var/www/nexttechnologygate && pnpm install --prod --frozen-lockfile && sudo systemctl restart ntg-shop'
 ```
 
+Point the uptime monitor at `https://nexttechnologygate.com/api/health`: it checks the database and also nudges the email worker. Back up `/var/lib/ntg/shop.db` nightly (`sqlite3 /var/lib/ntg/shop.db ".backup '/backups/shop-$(date +%F).db'"`): it holds the order evidence.
+
 TLS renewal is handled by `certbot renew` in a systemd timer — no site-side changes needed.
+
+### Postmark
+
+1. Verify the sending domain (DKIM + Return-Path) for `nexttechnologygate.com`.
+2. Use a **Transactional** message stream; set `POSTMARK_SERVER_TOKEN`.
+3. Add a webhook to `https://USER:PASSWORD@nexttechnologygate.com/api/webhooks/email` for **Delivery**, **Bounce**, **Spam complaint** and **Open**, with the same credentials as `POSTMARK_WEBHOOK_USER` / `POSTMARK_WEBHOOK_PASSWORD`.
+
+## Development
+
+```bash
+pnpm dev     # pages + API on http://localhost:4321; emails are printed to the terminal (MAIL_TRANSPORT=log)
+pnpm test    # Vitest: catalogue, cart, order service, API routes, legal-content consistency
+```
+
+The local database lives in `data/shop.db` (gitignored).
 
 ## Design tokens
 
@@ -108,7 +167,7 @@ All colours, radii, and spacing scales live in `src/styles/globals.css` under `:
 ## Accessibility & compliance
 
 - WCAG 2.1 AA target — 4.5:1 text contrast, keyboard-navigable, `alt` text on all imagery, `prefers-reduced-motion` respected.
-- No cookies, no analytics, no third-party network calls.
+- No cookies, no analytics, no third-party network calls from the browser. The API server sends email through Postmark.
 - HTML validates against the W3C validator.
 
 ## Pre-launch checklist

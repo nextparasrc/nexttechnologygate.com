@@ -22,6 +22,7 @@ const links = {
   products: localisedPath('/products', locale),
   privacy: localisedPath('/privacy', locale),
   terms: localisedPath('/terms', locale),
+  salesTerms: localisedPath('/sales-terms', locale),
   cookies: locale === 'tr' ? '/cookies' : '/cookies', // shared bilingual page
   otherPrivacy: localisedPath('/privacy', other),
   otherTerms: localisedPath('/terms', other),
@@ -55,6 +56,7 @@ const links = {
       <a href={links.otherPrivacy} class="dim">{otherStrings.footer.langLabel}</a>
       <a href={links.terms}>{s.footer.termsLink}</a>
       <a href={links.otherTerms} class="dim">{otherStrings.footer.langLabel}</a>
+      <a href={links.salesTerms}>{shopStrings.footer.salesTerms}</a>
       <a href={links.cookies}>{s.footer.cookiesLink}</a>
     </div>
 

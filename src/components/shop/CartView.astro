@@ -17,7 +17,7 @@ const productsUrl = localisedPath('/products', locale);
 const checkoutUrl = localisedPath('/checkout', locale);
 ---
 
-<BaseLayout title={s.title} active="cart" locale={locale}>
+<BaseLayout title={s.title} active="cart" locale={locale} noindex>
   <CatalogPayload locale={locale} />
   <section class="section section--tight">
     <div class="container">

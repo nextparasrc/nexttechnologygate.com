@@ -1,0 +1,17 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('legal', 'sales-terms-en');
+if (!entry) throw new Error('Missing legal/sales-terms-en.md');
+const { Content } = await entry.render();
+---
+
+<LegalPage
+  title="Sales Terms · Next Technology Gate"
+  description="Ordering, payment, delivery, cancellation and refunds for products and services from NEXT TECHNOLOGY GATE LTD."
+  otherLangHref="/tr/sales-terms"
+  otherLangLabel="Türkçe"
+>
+  <Content />
+</LegalPage>

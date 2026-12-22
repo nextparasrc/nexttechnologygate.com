@@ -6,6 +6,10 @@ import type { Locale } from '../i18n/index.ts';
 import type { ConsentKey } from '../data/consents.ts';
 
 export const ORDER_API_PATH = '/api/orders';
+export const VERIFY_API_PATH = '/api/orders/verify';
+
+/** Body size cap for both endpoints (bytes). */
+export const MAX_REQUEST_BYTES = 32 * 1024;
 
 /** Field length limits enforced by both the form and the API. */
 export const FIELD_LIMITS = {
@@ -54,7 +58,19 @@ export type CreateOrderResponse =
   | { ok: true; orderRef: string; email: string; total: number }
   | { ok: false; error: 'validation'; fields: Record<string, FieldErrorCode> }
   | { ok: false; error: 'price_changed'; total: number }
+  /** The page is out of date (e.g. consent wording changed): reload and retry. */
+  | { ok: false; error: 'stale' }
   | { ok: false; error: 'unavailable'; productIds: string[] }
   | { ok: false; error: 'rate_limited' }
   | { ok: false; error: 'closed' }
   | { ok: false; error: 'server' };
+
+export interface VerifyEmailRequest {
+  /** The raw token from the confirmation link's URL fragment. */
+  token: string;
+}
+
+export type VerifyEmailResponse =
+  /** `received`: order request recorded (enquiry mode). */
+  | { ok: true; orderRef: string; next: 'received' }
+  | { ok: false; error: 'invalid' | 'expired' | 'rate_limited' | 'server' };

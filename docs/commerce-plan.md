@@ -1,6 +1,6 @@
 # Commerce plan: Products & Services catalogue + light backend
 
-Status: **proposed, awaiting approval**. Mockups: [`docs/mockups/shop-mockups.html`](mockups/shop-mockups.html).
+Status: **phases 1–3 built** (catalogue, pages, order API + email verification). Phase 4 (payments, delivery, evidence export) next. Mockups: [`docs/mockups/shop-mockups.html`](mockups/shop-mockups.html).
 
 ## Decisions
 
@@ -77,8 +77,8 @@ Images needed for launch: 15 product covers and 1 Open Graph image for `/product
 1. **`POST /api/orders`**: same-origin JSON, Origin check, honeypot, rate limit, zod validation.
    Server re-prices every line from the catalogue. If the total differs from what the client showed, it returns `409` with the new total and the client re-confirms.
    It stores the order (`pending_verification`), lines with title and price snapshots, consents with exact text and version, plus IP, user agent and timestamp, then emails a single-use verification link (expires in 24 h).
-2. **`GET /api/orders/verify?token=…`**: consumes the token inside a transaction (single use, so double clicks are safe) and records `email_verified` with IP and user agent.
-   `enquiry` → redirects to `/checkout/received`. `live` → creates a payment session (Stripe: `request_three_d_secure: 'any'`) and redirects with 303.
+2. **Verification**: the email links to `/checkout/confirm/#token=…`. The token is in the URL fragment, so it never reaches any server log, and confirmation needs a button press (`POST /api/orders/verify`). Corporate link scanners such as SafeLinks fetch links automatically; with this flow they can't confirm an order, and the recorded IP and user agent are the customer's.
+   The token is consumed inside a transaction (single use; a second click shows success again). `enquiry` → the order is `verified`, and the customer copy and team notification are queued. `live` (phase 4) → creates a payment session (Stripe: `request_three_d_secure: 'any'`) and redirects.
 3. **`POST /api/webhooks/payments`**: verifies the raw-body signature. Idempotency comes from a unique `(provider, event_id)`, and every status change is a conditional `UPDATE … WHERE status = ?`.
    On payment success it stores the payment reference, amount and 3-DS outcome, then queues delivery. Disputes and refunds update the order status.
 4. **Delivery** (digital): emails one signed download link per item. Links expire after 7 days and allow 5 downloads. Every download is logged with IP, user agent and time. If a product's file isn't configured yet, the order is flagged and the team alerted.
@@ -95,6 +95,7 @@ Stripe can redirect the customer back before its webhook arrives. To handle that
 - `tokens`: hash (PK), order_id, purpose (`verify`/`download`), line_id, expires_at, max_uses, uses
 - `order_events`: **append-only**, enforced by triggers that reject UPDATE/DELETE: order_id, type, at, ip, ua, data (JSON)
 - `processed_webhooks`: provider, event_id (PK), received_at
+- `email_outbox`: transactional outbox. Emails are queued in the same transaction as the change that causes them, then delivered by an in-process worker with exponential backoff. The rendered content is kept as a record of what was sent.
 
 Status machine: `pending_verification → verified → payment_pending → paid → fulfilled | in_progress`, plus `expired`, `cancelled`, `refunded`, `disputed`.
 
