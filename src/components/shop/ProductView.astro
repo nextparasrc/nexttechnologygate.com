@@ -21,6 +21,7 @@ import {
   text,
 } from '../../lib/catalog';
 import { productImage } from '../../lib/images';
+import { IMAGE_SLOTS } from '../../data/image-prompts';
 import { productUrl } from '../../lib/shop-view';
 
 export interface Props {
@@ -98,6 +99,7 @@ const formId = `buy-${product.id}`;
   active="products"
   locale={locale}
   ogImage={image ?? undefined}
+  ogImageSize={image ? { width: IMAGE_SLOTS.product.width, height: IMAGE_SLOTS.product.height } : undefined}
   jsonLd={[productSchema]}
 >
   <section class="section section--tight">

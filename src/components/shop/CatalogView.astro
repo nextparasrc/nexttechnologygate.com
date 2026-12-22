@@ -8,6 +8,7 @@ import { SHOP_STRINGS } from '../../i18n/shop';
 import type { Locale } from '../../i18n';
 import { productsInCategory, text, visibleCategories } from '../../lib/catalog';
 import { findImage } from '../../lib/images';
+import { IMAGE_SLOTS } from '../../data/image-prompts';
 
 export interface Props {
   locale: Locale;
@@ -23,7 +24,8 @@ const sections = visibleCategories().map((category) => ({
 const ogImage = findImage('page', 'og-products') ?? undefined;
 ---
 
-<BaseLayout title={s.title} description={s.metaDescription} active="products" locale={locale} ogImage={ogImage}>
+<BaseLayout title={s.title} description={s.metaDescription} active="products" locale={locale} ogImage={ogImage}
+  ogImageSize={ogImage ? { width: IMAGE_SLOTS.page.width, height: IMAGE_SLOTS.page.height } : undefined}>
   <section class="section section--tight">
     <div class="container">
       <div class="hero">
