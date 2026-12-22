@@ -22,6 +22,13 @@ NODE_MAJOR=24
 [[ $EUID -eq 0 ]] || { echo "run as root"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 
+echo "==> swap"
+# Small servers (1 GB) need headroom for package installs and Node's peaks.
+if ! swapon --show | grep -q . && [[ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 3000000 ]]; then
+  fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
 echo "==> packages"
 apt-get update -q
 apt-get install -yq ca-certificates curl gnupg nginx certbot python3-certbot-nginx sqlite3 rsync ufw unattended-upgrades
