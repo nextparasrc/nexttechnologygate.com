@@ -56,7 +56,7 @@ Legal content lives in `src/content/legal/*.md` and is mirrored from the source-
 
 ## Deploying
 
-Production runs on a Hetzner Cloud server (Ubuntu 24.04): nginx serves the prerendered pages from `dist/client`, and a small Node service (`dist/server/entry.mjs`, systemd unit `ntg-shop`) handles `/api/*` with a SQLite database. DNS is on Cloudflare. Everything needed is in [`deploy/`](deploy/):
+Production runs on a Hetzner Cloud server (Ubuntu 24.04): nginx serves the prerendered pages from `dist/client`, and a small Node service (`dist/server/entry.mjs`, systemd unit `ntg-shop`) handles `/api/*` with a SQLite database. Domain and DNS are at Hetzner. Everything needed is in [`deploy/`](deploy/):
 
 | File | Purpose |
 |---|---|
@@ -72,11 +72,11 @@ Production runs on a Hetzner Cloud server (Ubuntu 24.04): nginx serves the prere
 scp -r deploy root@SERVER:/root/ && ssh root@SERVER 'bash /root/deploy/provision.sh'
 ssh root@SERVER 'nano /etc/ntg/shop.env'            # Postmark (+ Stripe) secrets
 DEPLOY_HOST=deploy@SERVER deploy/deploy.sh          # site now at http://SERVER/
-# Cloudflare: A records @ and www → SERVER (DNS only / grey cloud for now)
+# Hetzner DNS: @ A → SERVER, @ AAAA → SERVER-IPv6, www CNAME → nexttechnologygate.com.
 ssh root@SERVER 'bash /root/deploy/enable-https.sh'
 ```
 
-Once HTTPS works you can turn Cloudflare's proxy (orange cloud) on with SSL mode **Full (strict)**. nginx restores the visitor's real IP from Cloudflare's headers, which matters because the shop records IPs as evidence.
+Current production: `5.222.148.116` / `2a01:4f9:c018:35aa::1`. Keep the mail records (`MX 10 www731.your-server.de.`, SPF TXT, `autoconfig` CNAME): email is on Hetzner web hosting. If the site is ever put behind Cloudflare's proxy, nginx already restores the visitor's real IP from Cloudflare's headers, which matters because the shop records IPs as evidence.
 
 **Every deploy:** `DEPLOY_HOST=deploy@SERVER deploy/deploy.sh` · **Undo:** `DEPLOY_HOST=deploy@SERVER deploy/deploy.sh rollback`
 
