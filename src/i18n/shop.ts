@@ -218,8 +218,8 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
     footer: { salesTerms: 'Sales Terms' },
     home: {
       meta: 'Products & Services',
-      headline: 'Learn it, or have us build it.',
-      lede: 'Self-paced courses and digital toolkits, private training, fixed-scope software development and AI content production, all available to order online.',
+      headline: 'Everything we offer',
+      lede: 'Courses and toolkits, private training, software development and AI content production — every price published.',
       browseAll: 'Browse all products',
       count: (n, kind) =>
         kind === 'digital' ? `${n} ${n === 1 ? 'product' : 'products'}` : `${n} ${n === 1 ? 'service' : 'services'}`,
@@ -434,8 +434,8 @@ export const SHOP_STRINGS: Record<Locale, ShopStrings> = {
     footer: { salesTerms: 'Satış Koşulları' },
     home: {
       meta: 'Ürünler ve Hizmetler',
-      headline: 'Öğrenin ya da bizim için yapalım.',
-      lede: 'Kendi hızınızda ilerleyebileceğiniz kurslar ve dijital araçlar, birebir eğitim, sabit kapsamlı yazılım geliştirme ve AI içerik üretimi; hepsi çevrim içi sipariş edilebilir.',
+      headline: 'Sunduğumuz her şey',
+      lede: 'Kurslar ve araç setleri, birebir eğitim, yazılım geliştirme ve AI içerik üretimi — tüm fiyatlar açık.',
       browseAll: 'Tüm ürünlere göz atın',
       count: (n, kind) => (kind === 'digital' ? `${n} ürün` : `${n} hizmet`),
     },

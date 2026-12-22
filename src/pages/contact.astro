@@ -17,7 +17,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p class="hero__lede prose">
           A short email is the fastest way to reach us — whether it is a
           partnership question, a press enquiry, a compliance request, or
-          feedback on NextLife AI. We aim to respond within three business days.
+          a question about an order. We aim to respond within three business days.
         </p>
       </div>
     </div>
@@ -64,7 +64,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <option value="general">General enquiry</option>
                 <option value="press">Press or media</option>
                 <option value="partnership">Partnership</option>
-                <option value="feedback">Product feedback (NextLife AI)</option>
+                <option value="order">Order or product question</option>
                 <option value="privacy">Data or privacy request</option>
               </select>
             </div>
@@ -421,7 +421,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     // Pre-select the topic dropdown from the URL query string. Lets
     // other pages deep-link here with a specific intent — e.g.
-    // `/contact?topic=feedback#contactForm` from the NextLife CTAs.
+    // `/contact?topic=order#contactForm` from the shop pages.
     // Also focuses the first empty field so the user can just start
     // typing after landing.
     const params = new URLSearchParams(window.location.search);
@@ -452,7 +452,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       general: { to: 'contact@nexttechnologygate.com', label: 'General enquiry' },
       press: { to: 'contact@nexttechnologygate.com', label: 'Press / media' },
       partnership: { to: 'contact@nexttechnologygate.com', label: 'Partnership enquiry' },
-      feedback: { to: 'contact@nexttechnologygate.com', label: 'NextLife AI feedback' },
+      order: { to: 'contact@nexttechnologygate.com', label: 'Order or product question' },
       privacy: { to: 'privacy@nexttechnologygate.com', label: 'Data / privacy request' },
     };
 

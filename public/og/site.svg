@@ -1,57 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <!-- Warm dark canvas matching the site (bg #0f0f10) -->
-  <rect width="1200" height="630" fill="#0f0f10"/>
-
-  <!-- Subtle accent glow, off to the right — mirrors the hero glow -->
   <defs>
-    <radialGradient id="glow" cx="0.85" cy="0.7" r="0.6">
-      <stop offset="0%" stop-color="#8ba7d6" stop-opacity="0.22"/>
-      <stop offset="60%" stop-color="#8ba7d6" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#8ba7d6" stop-opacity="0"/>
+    <radialGradient id="glowBlue" cx="0.82" cy="0.12" r="0.6">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#22D3A6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#0f0f10" stop-opacity="0"/>
     </radialGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="24"/>
-    </filter>
+    <radialGradient id="glowPurple" cx="0.08" cy="1" r="0.5">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0f0f10" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-
-  <!-- Top hairline + meta (matches the .meta pattern across the site) -->
-  <line x1="80" y1="80" x2="120" y2="80" stroke="#6c6963" stroke-width="1"/>
-  <text x="132" y="86" font-family="ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="16" fill="#6c6963" font-weight="600" letter-spacing="2.5">
-    A UK TECHNOLOGY COMPANY
-  </text>
-
-  <!-- Big serif title — mirrors the editorial hero H1 -->
-  <text x="80" y="230" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="88" fill="#e8e6e1" font-weight="500" letter-spacing="-1.5">
-    Next Technology Gate
-  </text>
-
-  <!-- Subtitle in italic serif — company qualifier -->
-  <text x="80" y="290" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="34" fill="#a5a29a" font-style="italic" font-weight="400">
-    Ltd.  ·  London, United Kingdom
-  </text>
-
-  <!-- Descriptive line — same tone as the Home hero paragraph -->
-  <text x="80" y="390" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="32" fill="#e8e6e1" font-weight="400">
-    <tspan x="80" dy="0">Building technology that helps people build</tspan>
-    <tspan x="80" dy="44">healthier habits and take back control of their choices.</tspan>
-  </text>
-
-  <!-- Divider rail -->
-  <line x1="80" y1="500" x2="1120" y2="500" stroke="#e8e6e1" stroke-opacity="0.1" stroke-width="1"/>
-
-  <!-- Bottom row: brand + first-product ping -->
-  <g>
-    <!-- Left: statutory line -->
-    <text x="80" y="550" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16" fill="#6c6963" font-weight="600" letter-spacing="2.5">
-      REGISTERED IN ENGLAND AND WALES · NO. 17069158
-    </text>
-
-    <!-- Right: first-product credit -->
-    <g transform="translate(1120, 550)">
-      <text text-anchor="end" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="20" fill="#a5a29a" font-weight="400" font-style="italic">
-        First product: NextLife AI
-      </text>
-    </g>
-  </g>
+  <rect width="1200" height="630" fill="#0f0f10"/>
+  <rect width="1200" height="630" fill="url(#glowBlue)"/>
+  <rect width="1200" height="630" fill="url(#glowPurple)"/>
+  <text x="80" y="100" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4" fill="#8ba7d6">NEXT TECHNOLOGY GATE</text>
+  <text x="80" y="290" font-family="'Iowan Old Style', Palatino, Georgia, serif" font-size="84" fill="#e8e6e1">Learn the technology,</text>
+  <text x="80" y="385" font-family="'Iowan Old Style', Palatino, Georgia, serif" font-size="84" font-style="italic" fill="#a5a29a">or have us build it.</text>
+  <line x1="80" y1="480" x2="1120" y2="480" stroke="#e8e6e1" stroke-opacity="0.12"/>
+  <text x="80" y="540" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3.5" fill="#6c6963">SOFTWARE · TRAINING · DIGITAL PRODUCTS</text>
+  <text x="1120" y="540" text-anchor="end" font-family="'Iowan Old Style', Palatino, Georgia, serif" font-size="26" font-style="italic" fill="#a5a29a">nexttechnologygate.com</text>
 </svg>

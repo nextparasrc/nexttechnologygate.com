@@ -37,8 +37,8 @@ export function localisedPath(pathname: string, locale: Locale): string {
  * instead of a 404. Update as new TR pages ship.
  */
 const TRANSLATED_PATHS: Record<Locale, Set<string>> = {
-  en: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
-  tr: new Set(['/', '/about', '/nextlife', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  en: new Set(['/', '/about', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  tr: new Set(['/', '/about', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
 };
 
 /**
@@ -76,7 +76,6 @@ interface Strings {
   ogLocale: string;
   nav: {
     products: string;
-    productsCaption: string;
     about: string;
     company: string;
     contact: string;
@@ -115,12 +114,11 @@ export const STRINGS: Record<Locale, Strings> = {
     htmlLang: 'en',
     ogLocale: 'en_GB',
     nav: {
-      products: 'Our Products',
-      productsCaption: 'A companion for gambling and betting recovery',
+      products: 'Products & Services',
       about: 'About',
       company: 'Company',
       contact: 'Contact',
-      cta: 'Get NextLife AI',
+      cta: 'Browse products',
       languageToggleLabel: 'Türkçe',
       languageToggleAria: 'Sayfayı Türkçe görüntüle',
     },
@@ -154,12 +152,11 @@ export const STRINGS: Record<Locale, Strings> = {
     htmlLang: 'tr',
     ogLocale: 'tr_TR',
     nav: {
-      products: 'Ürünlerimiz',
-      productsCaption: 'Kumar ve bahis iyileşme sürecinde yol arkadaşı',
+      products: 'Ürünler ve Hizmetler',
       about: 'Hakkımızda',
       company: 'Şirket',
       contact: 'İletişim',
-      cta: 'NextLife AI’ı Edin',
+      cta: 'Ürünlere göz at',
       languageToggleLabel: 'English',
       languageToggleAria: 'View the page in English',
     },

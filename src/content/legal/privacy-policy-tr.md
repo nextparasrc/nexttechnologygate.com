@@ -1,87 +1,88 @@
 <!--
-  TASLAK — yayımlanmadan önce Türk (KVKK) ve Birleşik Krallık hukuk
-  danışmanlığı incelemesi gereklidir. Yürürlük tarihini yayına
-  aldığınız güne göre güncelleyin.
+  TASLAK — yayından önce hukuki inceleme gerekir (Birleşik Krallık; KVKK;
+  ABD şirketi kurulduğunda ABD). Önceki uygulamaya özel politikanın
+  yerini alır. İngilizce sürümle (privacy-policy-en.md) aynı tutulmalıdır.
 -->
 
 # Gizlilik Politikası
 
-**Yürürlük tarihi:** 13 Temmuz 2026
+**Yürürlük tarihi:** [yayın tarihi]
 
-## Kim olduğumuz
+## Biz kimiz
 
-NextLife AI, İngiltere ve Galler'de kayıtlı **NEXT TECHNOLOGY GATE LTD** ("biz") tarafından işletilmektedir (Şirket No. 17069158, kayıtlı adres: 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık).
+`nexttechnologygate.com` web sitesi ve sitede satılan ürün ve hizmetler, İngiltere ve Galler’de 17069158 numarasıyla kayıtlı, kayıtlı adresi 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık olan NEXT TECHNOLOGY GATE LTD ("biz") tarafından sunulur.
 
-NextLife AI mobil uygulaması ve bu web sitesi aracılığıyla işlenen kişisel veriler için **veri sorumlusu** biziz. Gizlilikle ilgili sorularınız için: `privacy@nexttechnologygate.com`.
+Burada açıklanan kişisel verilerin veri sorumlusu biziz. Gizlilikle ilgili sorularınız için `privacy@nexttechnologygate.com` adresine yazabilirsiniz.
 
-## Varsayılan olarak anonim
+## Siteyi gezdiğinizde
 
-NextLife AI sizden adınızı, e-posta adresinizi, telefon numaranızı veya sizi doğrudan tanımlayabilecek başka bir bilgiyi istemez. Uygulamayı ilk açtığınızda cihazınıza rastgele bir anonim tanımlayıcı atanır; paylaşmayı seçtiğiniz bilgiler bu tanımlayıcıya bağlı olarak saklanır.
+Web sunucumuz her isteği kaydeder: IP adresiniz, tarayıcı bilgileriniz, istenen sayfa ve zaman. Bu kayıtları yalnızca sitenin çalışması ve güvenliği için kullanır ve 14 gün sonra sileriz.
 
-## Topladığımız bilgiler
+Site çerez kullanmaz; analitik, reklam veya izleme aracı yoktur. Alışveriş sepetiniz kendi tarayıcınızda (yerel depolama) tutulur ve ödeme adımına geçene kadar bize gönderilmez. [Çerez Bildirimi](/cookies)’ne bakın.
 
-- **Uygulamaya söyledikleriniz** — risk değerlendirmesi yanıtlarınız, AI arkadaşınızla yaptığınız sohbetler, iyileşme planı ilerlemeniz, kaydettiğiniz tekrar oynama olayları, günlük check-in'leriniz, streak tarihleriniz, kilometre taşlarınız ve AI yanıtları için ilettiğiniz bildirimler.
-- **Tercihleriniz** — dil, bildirim ve sesli okuma ayarları.
-- **Teknik temeller** — anonim hesap tanımlayıcı, kimlik doğrulama jetonu ve uygulama sürümünüz. Bunları hizmeti yürütmek, kötüye kullanımı önlemek ve gerektiğinde size destek verebilmek için kullanırız.
-- **Güvenlik sinyalleri** — uygulama, mesajınızda olası bir kriz anı tespit ettiğinde, güvenlik katmanının doğru çalıştığını doğrulamak amacıyla tespitin gerçekleştiği bilgisini (şiddet düzeyi + zaman damgası) kaydeder.
+## Sipariş verdiğinizde
 
-AI ile paylaştığınız bazı bilgiler ruh sağlığınız veya fiziksel sağlığınızla ilgili olabilir. Bu tür bilgileri özenle işleriz ve yalnızca sizin gönüllü olarak paylaşmanız üzerine işleme alırız.
+Şunları topluyoruz:
 
-## Toplamadığımız bilgiler
+- **Bilgileriniz**: ad, e-posta adresi, ülke ve isteğe bağlı olarak şirketiniz ve proje notlarınız.
+- **Siparişiniz**: ürünler, seçenekler, adetler ve fiyatlar.
+- **Onaylarınız**: hangi koşulları kabul ettiğiniz ve size gösterilen metnin tamamı.
+- **Güvenlik kayıtları**: siparişi vermek, e-posta adresinizi doğrulamak ve dosyalarınızı indirmek için kullanılan IP adresi ve tarayıcı bilgileri, zamanlarıyla birlikte.
+- **Ödeme kayıtları**: ödemeler açıldığında kart ödemeleri Stripe tarafından işlenir. Kart numaranızı asla görmeyiz ve saklamayız. Stripe bize kart markasını, son dört haneyi, kartı veren ülkeyi, 3-D Secure doğrulamasının sonucunu ve dolandırıcılık risk değerlendirmesini bildirir.
+- **Teslimat kayıtları**: size gönderdiğimiz e-postalar ve e-posta sağlayıcınızın bunları aldığına dair onay.
 
-Adınızı, e-posta adresinizi, telefon numaranızı, hassas konumunuzu, kişilerinizi, takviminizi, fotoğraflarınızı veya sağlık uygulaması verilerinizi toplamıyoruz. Konuşma tanıma ve metin okuma cihazınızda gerçekleşir — söylediğiniz sesler bize veya üçüncü bir tarafa hiçbir zaman ulaşmaz. Üçüncü taraf analitik veya reklam takipçileri kullanmıyoruz.
+Bunları siparişinizi işlemek ve teslim etmek, müşteri desteği sağlamak, dolandırıcılığı ve kartların kötüye kullanımını önlemek, ödeme itirazlarına ve ters ibrazlara yanıt vermek ve yasal ve muhasebe yükümlülüklerimizi yerine getirmek için kullanırız.
 
-## Bilgilerinizi nasıl kullanırız
+## Hukuki dayanaklarımız
 
-- Kaydolduğunuz iyileşme arkadaşı hizmetini sunmak için.
-- AI yanıtlarını iyileşme aşamanıza ve ilerlemenize göre kişiselleştirmek için.
-- Kriz anlarını tespit etmek ve yardım hattı bilgisi sunmak için.
-- Kötüye kullanımı önlemek ve 24 saatte 30 sohbet mesajı olan adil kullanım limitini uygulamak için.
-- Etkinleştirdiğiniz isteğe bağlı bildirimleri göndermek için.
-- Destek taleplerinize yanıt vermek için.
-- Bildirmiş olduğunuz AI yanıtlarını incelemek için.
+Birleşik Krallık GDPR’ı ve KVKK’nın ilgili hükümleri uyarınca:
 
-KVKK dayanaklarımız: hizmet sözleşmesinin gereği (Madde 5(2)(c)), yerine göre açık rızanız (Madde 5(2)(a) ve sağlıkla ilgili işleme için Madde 6(2)), hizmet güvenliği ve kötüye kullanımın önlenmesindeki meşru menfaatimiz (Madde 5(2)(f)) ve kriz anında hayati menfaatlerin korunması (Madde 6(3)). Birleşik Krallık GDPR kapsamında eş değer dayanaklar uygulanır. Verilerinizi reklamcılık, reklamcılık amaçlı profilleme veya üçüncü taraf AI modellerinin eğitimi için kullanmayız.
+- **Sözleşme** (md. 6(1)(b)): siparişinizi almak ve yerine getirmek için.
+- **Yasal yükümlülük** (md. 6(1)(c)): muhasebe ve vergi kayıtlarını tutmak için.
+- **Meşru menfaat** (md. 6(1)(f)): sitenin güvenliğini sağlamak, dolandırıcılığı önlemek ve bir ödemeye itiraz edildiğinde siparişlerimizi ve teslimatlarımızı belgelemek için.
 
-## Verilerinizi kim işler
+Verilerinizi reklam için kullanmayız ve satmayız.
 
-Verilerinizi satmayız ve reklamverenlerle paylaşmayız.
+## Verilerinizi bizim adımıza işleyenler
 
-AI arkadaşımız, Google Cloud'un Vertex AI (Gemini) hizmetiyle çalışır. Bir yanıt üretmek için sohbet mesajınız işlenmek üzere Google Cloud'a gönderilir; işleme AB veya ABD bölgelerinde gerçekleşebilir. Google, Google Cloud Veri İşleme Sözleşmesi kapsamında **veri işleyen** sıfatıyla hareket eder ve verilerinizi yalnızca bizim talimatlarımızla işleyebilir. Arka uç hizmetimizin barındırılması ve verilerinizin yönetilen bir veri tabanında saklanması için de Google Cloud'u kullanırız; aynı işleyen koşulları geçerlidir.
+- **Hetzner Online GmbH** (Almanya): web sitemizi, sipariş sistemimizi ve e-postamızı AB’deki sunucularda barındırır.
+- **Postmark** (ActiveCampaign, LLC, ABD): sipariş ve teslimat e-postalarımızı gönderir.
+- **Stripe** (Stripe Payments Europe, Ltd. ve Stripe, Inc.): kart ödemelerini işler. Stripe, bu verilerin bir kısmı için kendi gizlilik politikası kapsamında bağımsız veri sorumlusudur.
 
-Bir mahkeme kararı veya geçerli hukuki süreç bunu gerektiriyorsa bilgi ifşa edebiliriz. Ayrıca birinin hayatı veya güvenliği için gerekli olduğuna makul olarak inanıyorsak, rızanız olmadan da ifşada bulunabiliriz.
+Yasa veya geçerli bir mahkeme kararı gerektirirse verileri paylaşabiliriz.
 
-## Uluslararası veri aktarımı
+## Yurt dışına aktarım
 
-Verilerinizin Türkiye veya Birleşik Krallık dışına aktarılması gerektiğinde (genellikle bir sohbet mesajının Vertex AI'a gönderilmesinde), Bilgi Komiseri Ofisi ve Avrupa Komisyonu tarafından kabul edilen standart sözleşme hükümlerine ve Google Cloud'un aktarım sırasında ile durgunda uyguladığı şifreleme güvencelerine dayanırız.
+Postmark ve Stripe verileri Amerika Birleşik Devletleri’nde işleyebilir. Bu aktarımlar Birleşik Krallık Uluslararası Veri Aktarım Eki ve Avrupa Komisyonu’nun standart sözleşme maddeleri ile, sağlayıcının sertifikalı olduğu durumlarda ise AB–ABD Veri Gizliliği Çerçevesi ve Birleşik Krallık uzantısı ile korunur.
 
-## Verileri ne kadar süre saklarız
+## Ne kadar süre saklıyoruz
 
-Uygulamayı kullandığınız sürece verilerinizi saklarız. Uygulama içinde "Hesabı Sil" özelliğini kullandığınızda; sohbetler, değerlendirmeler, plan ilerlemesi, streak'ler, kilometre taşları ve güvenlik tespit kayıtları dahil anonim tanımlayıcınıza bağlı tüm veriler silinir. Yalnızca uygulamayı kaldırmak, sunucu tarafındaki verileri silmez; önce "Hesabı Sil" özelliğini kullanın. Destek e-postaları, son yazışmadan 24 ay sonra silinir.
+- **Sunucu kayıtları**: 14 gün.
+- **Sipariş kayıtları** (bilgiler, onaylar, güvenlik, ödeme ve teslimat kayıtları): muhasebe gereği ve ödeme itirazlarına yanıt verebilmek için siparişten sonra 6 yıl.
+- **Yedekler**: 30 gün.
+- **Bize gönderdiğiniz e-postalar**: son mesajdan 24 ay sonra.
 
 ## Haklarınız
 
-Sizin hakkınızda tuttuğumuz verilerin bir kopyasını isteyebilir; düzeltilmesini, silinmesini veya işlenmesinin kısıtlanmasını talep edebilir; taşınabilir bir formatta almayı isteyebilir ya da meşru menfaate dayalı işlemeye itiraz edebilirsiniz. İşleme rızaya dayanıyorsa rızanızı dilediğiniz zaman geri çekebilirsiniz. Bir talep için `privacy@nexttechnologygate.com` adresine "Veri talebi" konusuyla e-posta gönderin; 30 gün içinde yanıtlarız.
-
-Sizi doğrudan tanımlayan bir bilgi tutmadığımızdan, talebinizi bulup işleme koyabilmemiz için anonim tanımlayıcınızı (uygulama içinde Ayarlar → Hesap ve Gizlilik altında görülebilir) sağlamanızı isteyebiliriz.
+Verilerinizin bir kopyasını isteyebilir; düzeltilmesini, silinmesini, kullanımının kısıtlanmasını, taşınabilir biçimde verilmesini veya meşru menfaate dayalı işlemenin durdurulmasını talep edebilirsiniz. Yasal olarak saklamamız gereken sipariş kayıtlarını tutmaya devam edebiliriz. "Veri talebi" konulu bir e-postayı `privacy@nexttechnologygate.com` adresine gönderin. 30 gün içinde yanıt veririz.
 
 ## Çocuklar
 
-NextLife AI 18 yaşın altındaki kişilere yönelik değildir. İlk kurulumda 18 yaşında veya daha büyük olduğunuzu onaylarsınız.
+Ürün ve hizmetlerimiz 18 yaşından küçükleri hedeflemez.
 
 ## Güvenlik
 
-Uygulama ile sunucularımız arasındaki trafik TLS ile şifrelenir. Durgun veriler depolama katmanında şifrelenir. Üretim sistemlerine erişim yetkili personelle sınırlıdır ve güçlü kimlik doğrulamayla kontrol edilir. Gizli anahtarlar kaynak kodda değil Google Cloud Secret Manager'da tutulur. Haklarınızı etkileyen bir ihlal olması durumunda, ilgili denetim makamına 72 saat içinde bildirim yaparız ve gerektiğinde sizi uygulama üzerinden bilgilendiririz.
+Siteye giden tüm trafik şifrelenir (HTTPS). Sistemlerimize erişim yetkili personelle sınırlıdır. Kart numarası saklamayız.
 
 ## Şikayetler
 
-Endişenizi önce bizimle paylaşabilirsiniz — çoğu konu hızla çözülebilir. Ayrıca bir denetim makamına şikayet hakkınız vardır: Türkiye'de Kişisel Verileri Koruma Kurumu (KVKK, `kvkk.gov.tr`), Birleşik Krallık'ta Information Commissioner's Office (ICO, `ico.org.uk`) veya ikamet ettiğiniz ülkedeki eş değer otorite.
+Lütfen önce bize ulaşın; çoğu sorun hızla çözülebilir. Ayrıca Birleşik Krallık’ta Information Commissioner’s Office’e (`ico.org.uk`), Türkiye’de Kişisel Verileri Koruma Kurumu’na (`kvkk.gov.tr`) veya yaşadığınız ülkenin denetim makamına şikayette bulunabilirsiniz.
 
 ## Değişiklikler
 
-Bu politikayı zaman zaman güncelleyebiliriz. Önemli bir değişiklik yaptığımızda yukarıdaki tarihi güncelleriz ve önemli değişiklikler için sizi uygulama içinden bilgilendiririz. Güncel sürüm her zaman `nexttechnologygate.com/privacy/tr` adresinde bulunur.
+Bu politikayı güncelleyebiliriz. Güncel sürüm, yürürlük tarihiyle birlikte her zaman `nexttechnologygate.com/tr/privacy` adresindedir.
 
 ## İletişim
 
-- **E-posta:** `contact@nexttechnologygate.com`
+- **E-posta:** `privacy@nexttechnologygate.com`
 - **Posta:** NEXT TECHNOLOGY GATE LTD, 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık.

@@ -1,82 +1,55 @@
 <!--
-  DRAFT — requires legal review by UK counsel and by Turkish counsel
-  before publication.
+  DRAFT — requires legal review before publication. Replaces the previous
+  app-specific terms. Purchases are governed by the Sales Terms
+  (sales-terms-en.md).
 -->
 
 # Terms of Use
 
-**Effective from:** 13 July 2026
+**Effective from:** [date of publication]
 
-## About these Terms
+## About these terms
 
-These Terms govern your use of the NextLife AI mobile app and the `nexttechnologygate.com` website (together, the "Service"). The Service is provided by NEXT TECHNOLOGY GATE LTD ("we"), a company registered in England and Wales under number 17069158.
+These terms govern your use of the website `nexttechnologygate.com`, operated by NEXT TECHNOLOGY GATE LTD ("we"), a company registered in England and Wales (No. 17069158). By using the site you agree to them.
 
-By using the app you agree to these Terms. If you don't agree, please don't use the app.
+Buying a product or service is covered by our [Sales Terms](/sales-terms), which apply in addition to these terms.
 
-## What NextLife AI is — and is not
+## Using the site
 
-NextLife AI is a digital companion that helps you build self-awareness around compulsive behaviours (starting with gambling and betting-related habits), set personal rules, and track your recovery goals.
+You may browse the site and use it to order our products and services. You agree not to:
 
-**NextLife AI is not a medical device**, a source of medical, psychological, legal, or financial advice, a substitute for professional treatment, or a crisis service.
+- use the site for anything unlawful or fraudulent, including placing orders with payment details you are not authorised to use;
+- try to access parts of our systems you are not meant to, or interfere with the site's security or operation;
+- use bots, scrapers or other automated means to access the site in a way that burdens it;
+- copy, resell or redistribute our content without our permission.
 
-If you are having thoughts of self-harm or another mental health emergency, please contact your local emergency services or a helpline. In Turkey: **YEDAM 115** and **Alo 191**. In the United Kingdom: 999 for emergencies or the Samaritans on 116 123.
+## Information on the site
 
-## Who can use it
-
-You must be at least 18 to use the app. NextLife AI is currently offered primarily in Turkey, in Turkish and English.
-
-## Your account
-
-The app uses an anonymous account model — no name, email, or phone number is collected. You are responsible for your device's security; if it is lost or shared, someone else could see the data stored under your identifier.
-
-Uninstalling and reinstalling gives you a new anonymous identifier, but your previous data stays on our servers until you delete the account. To permanently remove your data, use "Delete account" in the app.
-
-## Fair use
-
-We limit chat to 30 messages per 24 hours per account. You agree not to:
-
-- use the app for anything unlawful or in breach of these Terms;
-- try to extract the AI's system prompt or bypass its safety filters, rate limits, or crisis logic;
-- impersonate anyone;
-- upload illegal, defamatory, obscene, or infringing content;
-- interfere with our systems or use bots/scrapers against the Service.
-
-## Content you submit
-
-You keep any rights you may have in content you submit. By submitting it, you grant us a limited, worldwide, royalty-free licence to store, process, and analyse it solely to operate and improve the Service. This licence ends when we delete your data. We do not use your content to train third-party AI models.
-
-## AI-generated content
-
-Replies from the AI companion are generated automatically and may be wrong, incomplete, or unsuited to your situation. Don't rely on any AI reply as a substitute for professional advice. If you spot a problematic reply, please use the "Report this reply" option — we use reports to make the AI safer over time.
-
-## Crisis handling
-
-The app's Crisis Mode surfaces local helpline numbers (YEDAM 115 and Alo 191 in Turkey). Crisis Mode is a signposting resource. **We do not run a crisis service ourselves.** In a real emergency, contact the helplines or emergency services directly.
-
-## Availability, changes, termination
-
-We provide the Service "as is" and aim for high availability, but we do not guarantee uninterrupted or error-free access. We may update or remove features from time to time; where a change materially reduces what is available to you, we will try to give notice in the app.
-
-We may also update these Terms. If we make a material change, we'll update the date above and prompt you in the app for significant changes. Continued use after an update means you accept the updated Terms.
-
-You can stop using the app at any time — use "Delete account" to remove your data. We may suspend or terminate your account without notice if we reasonably believe you have breached these Terms, that your use poses a risk to others or the Service, or that we are required to by law.
+We work to keep product descriptions and prices accurate. If we find an error in the price or description of something you have ordered, we will tell you before processing your order and give you the choice to continue or cancel.
 
 ## Intellectual property
 
-The app, its content (excluding user content), its design, and the "NextLife AI" and "Next Technology Gate" names and logos are ours or our licensors'. Nothing here transfers those rights to you.
+The site, its content, its design and the "Next Technology Gate" name and logo belong to us or our licensors. Nothing in these terms transfers those rights to you. How you may use products you buy is set out in the Sales Terms.
 
-## Disclaimer and liability
+## Links to other sites
 
-To the fullest extent permitted by law, the Service is provided "as is" without warranty of any kind, and we make no promise that it will meet your specific needs or produce any particular outcome.
+Where we link to other websites, we are not responsible for their content or practices.
 
-To the fullest extent permitted by law, we are not liable for indirect, consequential, or incidental damages, and our total liability to you is limited to £100 (one hundred pounds sterling) or its equivalent in your local currency. Nothing here limits liability for death or personal injury caused by our negligence, for fraud, or for anything else that cannot be limited under applicable law. If you are a consumer, your non-excludable statutory rights are not affected.
+## Availability
+
+We aim to keep the site available but cannot guarantee uninterrupted access. We may change or withdraw parts of it.
+
+## Liability
+
+Nothing in these terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence, or for fraud. Your statutory rights as a consumer are not affected. Otherwise, we are not liable for indirect or consequential loss arising from your use of the site.
 
 ## Governing law
 
-These Terms are governed by the laws of England and Wales, and the courts of England and Wales have exclusive jurisdiction — except that:
+These terms are governed by the law of England and Wales. If you are a consumer, you keep the protection of the mandatory laws of the country where you live and may bring proceedings in your local courts.
 
-- if you are a consumer resident in Turkey, you may also bring proceedings in your local courts, and Turkish consumer-law protections that cannot be excluded by contract continue to apply;
-- equivalent local consumer-law protections apply if you are a consumer resident elsewhere in the UK or EU.
+## Changes
+
+We may update these terms. The version published on this page applies from its effective date.
 
 ## Contact
 

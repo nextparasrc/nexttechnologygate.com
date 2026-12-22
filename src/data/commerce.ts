@@ -24,7 +24,9 @@ export const COMMERCE = {
   /** ISO 4217. All catalogue prices are integer minor units of this. */
   currency: 'USD',
 
-  checkoutMode: 'enquiry' as CheckoutMode,
+  // Closed until transactional email (Postmark) is configured on the
+  // server; switch to 'enquiry' (order requests) or 'live' (payments).
+  checkoutMode: 'closed' as CheckoutMode,
 
   /** Where order requests are sent in `enquiry` mode. */
   ordersEmail: 'contact@nexttechnologygate.com',

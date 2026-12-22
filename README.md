@@ -1,8 +1,8 @@
 # nexttechnologygate-site
 
-Corporate website for **NEXT TECHNOLOGY GATE LTD** — the parent entity behind NextLife AI.
+Corporate website and shop for **NEXT TECHNOLOGY GATE LTD**: software development, training and digital products.
 
-Built to satisfy Apple Developer Program enrollment requirements (per `docs/NextTechnologyGate_Website_Plan.md`) and to host the App Store's Privacy Policy + Terms of Use URLs for NextLife AI.
+Originally built for Apple Developer Program enrollment (per `docs/NextTechnologyGate_Website_Plan.md`); now also hosts the Products & Services shop (`docs/commerce-plan.md`).
 
 ## Stack
 
@@ -33,9 +33,9 @@ The `dist/` folder is a complete static site — deploy anywhere.
 
 | Route | Source | Purpose |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Home — company intro + product teaser + statutory footer |
+| `/` | `src/pages/index.astro` → `src/components/HomeView.astro` | Home: offer, featured products, categories, how we work (copy in `src/i18n/home.ts`) |
 | `/about` | `src/pages/about.astro` | About — story + founder + values |
-| `/nextlife` | `src/pages/nextlife.astro` | Product page — mirrors the design mockup |
+| ~~`/nextlife`~~ | `src/pages/_nextlife.astro` | NextLife AI, **unpublished** (the `_` prefix stops Astro building it; nginx redirects `/nextlife` home). Rename back to restore. |
 | `/company` | `src/pages/company.astro` | Statutory info + Companies House link |
 | `/contact` | `src/pages/contact.astro` | Email + address + data-request route |
 | `/privacy` | `src/pages/privacy.astro` | Privacy Policy (EN) |

@@ -41,7 +41,9 @@ export function createRuntime(options: {
   const clock = options.clock ?? (() => new Date());
   const mailer =
     options.mailer ??
-    (env.MAIL_TRANSPORT === 'postmark'
+    // Without a token (allowed only while checkout is closed, see env.ts)
+    // there is nothing to send; log instead of failing.
+    (env.MAIL_TRANSPORT === 'postmark' && env.POSTMARK_SERVER_TOKEN
       ? createPostmarkMailer({ token: env.POSTMARK_SERVER_TOKEN!, from: env.MAIL_FROM, messageStream: env.POSTMARK_MESSAGE_STREAM })
       : createLogMailer());
   const payments =

@@ -23,7 +23,16 @@ export interface TestRuntime extends Runtime {
   failNext(result: Extract<SendResult, { ok: false }>, times?: number): void;
 }
 
+/** The store's configured mode, restored after every test (tests/setup.ts). */
+export const CONFIGURED_CHECKOUT_MODE = COMMERCE.checkoutMode;
+
+function setCheckoutMode(mode: string): void {
+  (COMMERCE as { checkoutMode: string }).checkoutMode = mode;
+}
+
+/** Server tests run order flows in 'enquiry' mode unless they ask for 'live'. */
 export function makeRuntime(env: Record<string, string> = {}, payments: PaymentProvider | null = null): TestRuntime {
+  if (COMMERCE.checkoutMode === 'closed') setCheckoutMode('enquiry');
   let now = new Date('2026-12-22T10:00:00.000Z');
   const sent: OutgoingEmail[] = [];
   const failures: Extract<SendResult, { ok: false }>[] = [];
@@ -164,7 +173,7 @@ export interface LiveRuntime extends TestRuntime {
 
 /** Live-mode runtime; call restoreCheckoutMode() in afterEach. */
 export function makeLiveRuntime(options: { excludeFiles?: string[] } = {}): LiveRuntime {
-  (COMMERCE as { checkoutMode: string }).checkoutMode = 'live';
+  setCheckoutMode('live');
   const provider = fakeProvider();
   const dir = deliverablesDir(options.excludeFiles);
   const rt = makeRuntime({ STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', DELIVERABLES_DIR: dir }, provider);
@@ -172,7 +181,7 @@ export function makeLiveRuntime(options: { excludeFiles?: string[] } = {}): Live
 }
 
 export function restoreCheckoutMode(): void {
-  (COMMERCE as { checkoutMode: string }).checkoutMode = 'enquiry';
+  setCheckoutMode(CONFIGURED_CHECKOUT_MODE);
 }
 
 /** Raw tokens from the most recent delivery email, in order. */

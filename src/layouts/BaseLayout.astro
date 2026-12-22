@@ -15,7 +15,7 @@ import {
 export interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'about' | 'nextlife' | 'company' | 'contact' | 'products' | 'cart' | null;
+  active?: 'home' | 'about' | 'company' | 'contact' | 'products' | 'cart' | null;
   /** Override the default OG preview image (site.png) — used on
    *  product pages where a product-specific preview reads better. */
   ogImage?: string;
@@ -23,7 +23,7 @@ export interface Props {
   ogImageSize?: { width: number; height: number };
   /** Extra JSON-LD blocks to inject alongside the Organization
    *  schema. Anything that describes what a specific page is *for* —
-   *  e.g. SoftwareApplication on /nextlife. Each value is stringified
+   *  e.g. Product on /products/[slug]. Each value is stringified
    *  into a <script type="application/ld+json"> tag. */
   jsonLd?: unknown[];
   /** Locale of the current page. Defaults to the site's default
@@ -50,8 +50,8 @@ const alternate = STRINGS[otherLocale];
 
 const defaultDescription =
   locale === 'tr'
-    ? 'NEXT TECHNOLOGY GATE LTD — mobil uygulamalar ve AI destekli dijital ürünler. NextLife AI’nın yapımcısı.'
-    : 'NEXT TECHNOLOGY GATE LTD — mobile applications and AI-powered digital products. Makers of NextLife AI.';
+    ? 'NEXT TECHNOLOGY GATE LTD — yazılım geliştirme, eğitim ve dijital ürünler.'
+    : 'NEXT TECHNOLOGY GATE LTD — software development, training and digital products.';
 
 const finalDescription = description ?? defaultDescription;
 

@@ -53,6 +53,11 @@ export function productsInCategory(categoryId: CategoryId): ProductConfig[] {
   return ACTIVE_PRODUCTS.filter((p) => p.category === categoryId);
 }
 
+/** Products marked `featured`, in config order (home page). */
+export function featuredProducts(): ProductConfig[] {
+  return ACTIVE_PRODUCTS.filter((p) => p.featured);
+}
+
 // ------------------------------------------------------------ categories
 
 /** Categories with at least one active product, in config order. */

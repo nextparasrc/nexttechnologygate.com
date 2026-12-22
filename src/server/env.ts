@@ -50,13 +50,16 @@ const schema = z
       if (!env.STRIPE_SECRET_KEY) fail('STRIPE_SECRET_KEY is required when checkoutMode is live');
       if (!env.DELIVERABLES_DIR) fail('DELIVERABLES_DIR is required when checkoutMode is live');
     }
-    if (env.MAIL_TRANSPORT === 'postmark' && !env.POSTMARK_SERVER_TOKEN) {
+    // Email is only needed once checkout can take orders. With checkout
+    // closed the shop sends nothing, so the server may run without it.
+    const takesOrders = COMMERCE.checkoutMode !== 'closed';
+    if (takesOrders && env.MAIL_TRANSPORT === 'postmark' && !env.POSTMARK_SERVER_TOKEN) {
       fail('POSTMARK_SERVER_TOKEN is required when MAIL_TRANSPORT=postmark');
     }
     if (env.NODE_ENV === 'production') {
-      if (env.MAIL_TRANSPORT !== 'postmark') fail('MAIL_TRANSPORT must be postmark in production');
+      if (takesOrders && env.MAIL_TRANSPORT !== 'postmark') fail('MAIL_TRANSPORT must be postmark in production');
       if (!env.SITE_URL.startsWith('https://')) fail('SITE_URL must be https in production');
-      if (!env.POSTMARK_WEBHOOK_USER || !env.POSTMARK_WEBHOOK_PASSWORD) {
+      if (takesOrders && (!env.POSTMARK_WEBHOOK_USER || !env.POSTMARK_WEBHOOK_PASSWORD)) {
         fail('POSTMARK_WEBHOOK_USER and POSTMARK_WEBHOOK_PASSWORD are required in production');
       }
       if (env.SHOP_DATABASE_PATH === ':memory:') fail('SHOP_DATABASE_PATH cannot be :memory: in production');

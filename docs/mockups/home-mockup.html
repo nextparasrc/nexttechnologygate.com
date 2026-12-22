@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Home page without NextLife AI — mockup</title>
+<style>
+  :root {
+    --bg:#0f0f10; --bg-elevated:#17171a; --text:#e8e6e1; --text-mute:#a5a29a; --text-dim:#6c6963; --accent:#8ba7d6;
+    --rule:rgba(232,230,225,.09); --rule-strong:rgba(232,230,225,.2);
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --mono:'SF Mono',ui-monospace,Menlo,monospace;
+    --blue:59,130,246; --green:34,211,166; --purple:139,92,246; --amber:245,180,80;
+  }
+  *{box-sizing:border-box;margin:0} body{background:#08080a;color:var(--text);font-family:var(--sans);padding:40px 24px 120px} a{color:inherit;text-decoration:none}
+  .doc{max-width:1180px;margin:0 auto 40px} .doc h1{font-family:var(--serif);font-weight:500;font-size:36px} .doc p{color:var(--text-mute);margin-top:10px;line-height:1.6;max-width:80ch}
+  .anno{display:inline-block;font-family:var(--mono);font-size:10.5px;color:#f5b450;border:1px dashed rgba(245,180,80,.5);padding:2px 7px;border-radius:4px;margin-left:8px;vertical-align:middle;font-weight:400;letter-spacing:0;text-transform:none}
+  .frame{max-width:1180px;margin:0 auto 56px} .frame__label{display:flex;justify-content:space-between;margin-bottom:10px} .frame__label b{font-family:var(--serif);font-size:20px;font-weight:500} .frame__label span{font-family:var(--mono);font-size:12px;color:var(--text-dim)}
+  .screen{background:var(--bg);border:1px solid var(--rule-strong);border-radius:10px;overflow:hidden;position:relative;isolation:isolate}
+  .screen::before{content:'';position:absolute;width:800px;height:800px;top:-300px;right:-200px;background:radial-gradient(circle,rgba(var(--blue),.2),rgba(var(--green),.06) 40%,transparent 70%);filter:blur(60px);z-index:-1}
+  .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);background:#121214} .bar i{width:10px;height:10px;border-radius:50%;background:#2a2a2e} .bar span{margin-left:12px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim);background:#1b1b1e;padding:4px 12px;border-radius:6px}
+  .w{padding:0 70px}
+  .meta{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(var(--blue),.85)}
+  .serif{font-family:var(--serif)}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:20px 70px;border-bottom:1px solid var(--rule)}
+  .nav__b{font-family:var(--serif);font-size:17px} .nav__b em{font-size:13px;color:var(--text-dim)}
+  .nav__l{display:flex;gap:30px;font-size:14px;color:var(--text-mute)} .nav__e{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--text-dim)}
+  .cart{width:38px;height:38px;border:1px solid var(--rule-strong);border-radius:999px;display:grid;place-items:center;color:var(--text)}
+  .cta{border:1px solid var(--rule-strong);border-radius:999px;padding:9px 16px;color:var(--text);font-weight:600;font-size:13px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px solid var(--text);background:var(--text);color:var(--bg)}
+  .btn--g{background:transparent;color:var(--text-mute);border-color:var(--rule-strong)}
+  h1.hero{font-family:var(--serif);font-weight:500;font-size:68px;line-height:1.03;letter-spacing:-.02em;max-width:950px;margin:22px 0 32px}
+  .lede{color:var(--text-mute);font-size:17.5px;line-height:1.75;max-width:640px}
+  .trust{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:40px;padding-top:22px;border-top:1px solid var(--rule);font-size:13px;color:var(--text-mute)}
+  .trust span::before{content:'✓  ';color:rgb(var(--green))}
+  .sec{padding:72px 70px} .split{display:grid;grid-template-columns:180px 1fr;gap:56px}
+  h2.s{font-family:var(--serif);font-weight:500;font-size:40px;letter-spacing:-.015em;line-height:1.1}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:32px}
+  .card{display:flex;flex-direction:column;gap:12px} .card img{width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--rule-strong);border-radius:4px}
+  .tag{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
+  .ct{font-family:var(--serif);font-size:19px;line-height:1.25} .cs{font-size:14px;color:var(--text-mute);line-height:1.55}
+  .cf{display:flex;justify-content:space-between;margin-top:auto;padding-top:12px;border-top:1px solid var(--rule)} .price{font-family:var(--serif);font-size:19px} .price small{font-family:var(--sans);font-size:10.5px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin-right:5px} .add{font-size:13px;font-weight:600;color:var(--accent)}
+  .cats{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule);border-left:1px solid var(--rule);margin-top:36px}
+  .cat{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 20px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+  .ci{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:rgb(var(--c));background:rgba(var(--c),.1);border:1.5px solid rgba(var(--c),.3);font-size:16px}
+  .cat b{font-family:var(--serif);font-weight:400;font-size:18px} .cat p{font-size:13px;color:var(--text-mute);line-height:1.5} .cat i{margin-top:auto;font-style:normal;font-size:12.5px;font-weight:600;color:var(--accent)}
+  .tb{--c:var(--blue)} .tp{--c:var(--purple)} .tg{--c:var(--green)} .ta{--c:var(--amber)}
+  .num{display:grid;grid-template-columns:80px 1fr;gap:32px;padding:34px 0;border-top:1px solid var(--rule)} .num:last-child{border-bottom:1px solid var(--rule)}
+  .num__n{font-family:var(--serif);font-size:22px;color:rgba(var(--blue),.7)} .num__t{font-family:var(--serif);font-size:26px;margin-bottom:10px} .num p{color:var(--text-mute);font-size:16px;line-height:1.65;max-width:640px}
+  .quote{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.32;padding-left:24px;border-left:2px solid rgba(var(--green),.75);max-width:640px}
+  .quote cite{display:block;margin-top:14px;font-family:var(--sans);font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);font-weight:600}
+  .foot{border-top:1px solid var(--rule);padding:40px 70px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;font-size:14px;color:var(--text-mute)} .foot b{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px} .foot a{display:block;font-family:var(--serif);padding:4px 0}
+  .og{width:600px;height:315px;background:#0f0f10;border:1px solid var(--rule-strong);border-radius:8px;padding:36px 40px;position:relative;overflow:hidden;isolation:isolate}
+  .og::before{content:'';position:absolute;width:420px;height:420px;right:-120px;top:-160px;background:radial-gradient(circle,rgba(var(--blue),.35),rgba(var(--green),.12) 40%,transparent 70%);filter:blur(40px);z-index:-1}
+  .phone{width:390px;border:1px solid var(--rule-strong);border-radius:28px;overflow:hidden;background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="doc">
+  <div class="meta">Mockup · for review</div>
+  <h1>Home page without NextLife AI</h1>
+  <p>The home page leads with what the company sells today: products and services. NextLife AI is removed everywhere: from the nav, footer, home, About, Contact, 404 and the share image. Amber tags <span class="anno">like this</span> are review notes. Copy is a proposal; the Turkish version mirrors it.</p>
+</div>
+
+<section class="frame">
+  <div class="frame__label"><b>Home (desktop)</b><span>/ and /tr/</span></div>
+  <div class="screen">
+    <div class="bar"><i></i><i></i><i></i><span>nexttechnologygate.com</span></div>
+    <div class="nav">
+      <div class="nav__b">Next Technology Gate <em>Ltd</em></div>
+      <div class="nav__l"><span>Products &amp; Services ▾</span><span>About</span><span>Company</span><span>Contact</span></div>
+      <div class="nav__e">Türkçe <span class="cart">🛒</span><span class="cta">Browse products →</span></div>
+    </div>
+    <div class="w" style="padding-top:80px;padding-bottom:56px">
+      <div class="meta">Software · Training · Digital products</div>
+      <h1 class="hero">Learn the technology, <span class="serif" style="font-style:italic;font-weight:400">or have us build it.</span></h1>
+      <p class="lede">Next Technology Gate is a technology company. We build mobile and web software for clients, teach the skills behind it through courses and one-on-one training, and publish practical AI toolkits. Every product and package is priced up front and can be ordered online.</p>
+      <div style="display:flex;gap:12px;margin-top:36px"><span class="btn">Browse products &amp; services →</span><span class="btn btn--g">Talk to us</span></div>
+      <div class="trust"><span>UK-registered company No. 17069158</span><span>Secure card payments with 3-D Secure</span><span>Digital products delivered by email</span><span>Services scoped within 2 business days</span><span class="anno">payment-review friendly</span></div>
+    </div>
+
+    <div class="sec" style="padding-top:24px">
+      <div class="split">
+        <div><div class="meta" style="padding-top:8px">Featured</div></div>
+        <div>
+          <h2 class="s">Popular right now</h2>
+          <div class="grid3">
+            <div class="card"><img src="../../public/images/products/ml-foundations.webp" alt="" /><div class="tag">Course · Beginner</div><div class="ct">Machine Learning Foundations: Python &amp; R in Practice</div><div class="cs">Build, evaluate and improve ML models with ready-to-run code templates.</div><div class="cf"><span class="price">$49.99</span><span class="add">View →</span></div></div>
+            <div class="card"><img src="../../public/images/products/mobile-app-development.webp" alt="" /><div class="tag">Service · iOS + Android</div><div class="ct">Mobile Application Development</div><div class="cs">From a clickable prototype to a store-ready app, with full source code.</div><div class="cf"><span class="price"><small>From</small>$1,900</span><span class="add">View →</span></div></div>
+            <div class="card"><img src="../../public/images/products/one-to-one-training.webp" alt="" /><div class="tag">Service · Live online</div><div class="ct">One-on-One Online Training</div><div class="cs">Private 60-minute sessions on AI, machine learning, data or mobile.</div><div class="cf"><span class="price"><small>From</small>$79</span><span class="add">View →</span></div></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-dim);margin-top:14px"><span class="anno">chosen in config: products marked featured: true</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-top:24px">
+      <div class="split"><div><div class="meta" style="padding-top:8px">Products &amp; Services</div></div><div><h2 class="s">Everything we offer</h2><p class="lede" style="margin-top:12px">Five categories; every price published.</p></div></div>
+      <div class="cats">
+        <div class="cat tb"><span class="ci">📘</span><b>Courses &amp; E-books</b><p>Self-paced PDF &amp; e-book training packages.</p><i>5 products →</i></div>
+        <div class="cat tp"><span class="ci">📦</span><b>Prompt Packs &amp; Templates</b><p>AI prompt libraries and video templates.</p><i>5 products →</i></div>
+        <div class="cat tg"><span class="ci">👤</span><b>One-on-One Training</b><p>Private online sessions, tailored to you.</p><i>1 service →</i></div>
+        <div class="cat tb"><span class="ci">&lt;/&gt;</span><b>Software Development</b><p>Mobile, front-end &amp; back-end packages.</p><i>3 services →</i></div>
+        <div class="cat ta"><span class="ci">✦</span><b>AI Content Production</b><p>AI-assisted articles, social posts and brand copy.</p><i>1 service →</i></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-dim);margin-top:14px"><span class="anno">existing section, unchanged</span></p>
+    </div>
+
+    <div class="sec" style="padding-top:24px">
+      <div class="split">
+        <div><div class="meta" style="padding-top:8px">How we work</div></div>
+        <div>
+          <div class="num"><div class="num__n">01</div><div><div class="num__t">Clear scope, clear price.</div><p>Every product and package is priced up front. For services, we confirm the scope and timeline in writing before any work starts, and refund in full if we can’t take a project on.</p></div></div>
+          <div class="num"><div class="num__n">02</div><div><div class="num__t">Built by practitioners.</div><p>The people who write our courses are the people who build our clients’ software. What we teach is what we use every day, and what we build is documented so you can take it over.</p></div></div>
+          <div class="num"><div class="num__t" style="display:none"></div><div class="num__n">03</div><div><div class="num__t">Safe to order.</div><p>Your email is verified before payment, card payments are protected by 3-D Secure, and digital products arrive by email within minutes. Questions get an answer within two business days.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-top:8px;padding-bottom:80px"><div style="max-width:680px;margin:0 auto"><blockquote class="quote">We would rather ship work that respects the person using it than work that impresses the person building it.<cite>Company principle</cite></blockquote><p style="margin-top:10px"><span class="anno">kept, reworded from “product” to “work”</span></p></div></div>
+
+    <div class="foot">
+      <div><div class="serif" style="font-size:20px;color:var(--text)">Next Technology Gate <span style="color:var(--text-dim)">Ltd</span></div><div style="font-size:12.5px;color:var(--text-dim);margin-top:8px">Registered in England and Wales · Company No. 17069158</div></div>
+      <div><b>Site</b><a>About</a><a>Products &amp; Services</a><a>Company Details</a><a>Contact</a><span class="anno">NextLife link removed</span></div>
+      <div><b>Legal</b><a>Privacy</a><a>Terms</a><a>Sales Terms</a><a>Cookies</a></div>
+      <div><b>Records</b><a>Companies House ↗</a><a>contact@nexttechnologygate.com</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="frame__label"><b>Products menu</b><span>nav dropdown</span></div>
+  <div class="screen" style="padding:24px 70px">
+    <div style="width:340px;background:var(--bg-elevated);border:1px solid var(--rule-strong);padding:4px">
+      <div style="padding:11px 14px;font-family:var(--serif)">📘 Courses &amp; E-books</div>
+      <div style="padding:11px 14px;font-family:var(--serif)">📦 Prompt Packs &amp; Templates</div>
+      <div style="padding:11px 14px;font-family:var(--serif)">👤 One-on-One Training</div>
+      <div style="padding:11px 14px;font-family:var(--serif)">&lt;/&gt; Software Development</div>
+      <div style="padding:11px 14px;font-family:var(--serif)">✦ AI Content Production</div>
+      <div style="padding:10px 14px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--accent);border-top:1px solid var(--rule)">View all products &amp; services →</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-mute);margin-top:14px">Menu label becomes “Products &amp; Services”; NextLife AI entry removed. <span class="anno">header button “Get NextLife AI” → “Browse products”</span></p>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="frame__label"><b>Social share image (replaces og/site.png)</b><span>1200×630, shown at 50%</span></div>
+  <div class="og">
+    <div class="meta" style="color:var(--text-dim)">NEXT TECHNOLOGY GATE</div>
+    <div class="serif" style="font-size:44px;line-height:1.05;margin-top:56px">Learn the technology,</div>
+    <div class="serif" style="font-size:44px;line-height:1.05;font-style:italic;color:var(--text-mute)">or have us build it.</div>
+    <div style="position:absolute;left:40px;bottom:32px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);font-weight:600">Software · Training · Digital products</div>
+    <div class="serif" style="position:absolute;right:40px;bottom:30px;font-size:14px;font-style:italic;color:var(--text-mute)">nexttechnologygate.com</div>
+  </div>
+</section>
+
+<section class="frame">
+  <div class="frame__label"><b>Home (mobile)</b><span>390 px</span></div>
+  <div class="phone">
+    <div class="nav" style="padding:16px 18px"><div class="nav__b">Next Technology Gate</div><span class="cart">🛒</span></div>
+    <div style="padding:28px 18px">
+      <div class="meta">Software · Training · Digital products</div>
+      <h1 class="hero" style="font-size:38px;margin:14px 0 18px">Learn the technology, <i style="font-weight:400">or have us build it.</i></h1>
+      <p class="lede" style="font-size:15.5px">We build mobile and web software for clients, teach the skills behind it, and publish practical AI toolkits.</p>
+      <div style="margin-top:22px"><span class="btn">Browse products →</span></div>
+      <div class="card" style="margin-top:30px"><img src="../../public/images/products/ml-foundations.webp" alt="" /><div class="ct">Machine Learning Foundations</div><div class="cf"><span class="price">$49.99</span><span class="add">View →</span></div></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

@@ -13,6 +13,7 @@ export const COURSES: ProductConfig[] = [
     slug: 'machine-learning-foundations',
     category: 'courses',
     status: 'active',
+    featured: true,
     title: { en: 'Machine Learning Foundations: Python & R in Practice' },
     subtitle: {
       en: 'Learn to build, evaluate and improve machine learning models in Python and R, with ready-to-run code templates for every technique.',

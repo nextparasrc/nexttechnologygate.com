@@ -97,6 +97,8 @@ export interface ProductConfig {
   category: CategoryId;
   /** `hidden` keeps a product in config without building its page. */
   status: 'active' | 'hidden';
+  /** Shown in "Popular right now" on the home page. */
+  featured?: boolean;
   title: Localized;
   subtitle: Localized;
   /** Short label printed on the generated cover art. */

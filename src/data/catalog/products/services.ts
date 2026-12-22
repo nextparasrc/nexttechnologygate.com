@@ -13,6 +13,7 @@ export const SERVICES: ProductConfig[] = [
     slug: 'one-on-one-online-training',
     category: 'training',
     status: 'active',
+    featured: true,
     title: { en: 'One-on-One Online Training' },
     subtitle: {
       en: 'Private 60-minute video sessions with a practitioner, built around your goals: AI, machine learning, data or mobile development.',
@@ -46,9 +47,10 @@ export const SERVICES: ProductConfig[] = [
     slug: 'mobile-app-development',
     category: 'software',
     status: 'active',
+    featured: true,
     title: { en: 'Mobile Application Development' },
     subtitle: {
-      en: 'From a clickable prototype to a store-ready iOS and Android app, built by the team behind NextLife AI and delivered with full source code.',
+      en: 'From a clickable prototype to a store-ready iOS and Android app, designed, built and documented by our team and delivered with full source code.',
     },
     coverLabel: { en: 'Mobile Apps' },
     facts: { formats: ['source'] },

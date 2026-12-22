@@ -11,7 +11,7 @@ import {
 } from '../i18n';
 
 export interface Props {
-  active?: 'home' | 'about' | 'nextlife' | 'company' | 'contact' | 'products' | 'cart' | null;
+  active?: 'home' | 'about' | 'company' | 'contact' | 'products' | 'cart' | null;
   locale?: Locale;
 }
 
@@ -27,15 +27,6 @@ const items = [
   { href: localisedPath('/contact', locale), label: s.nav.contact, key: 'contact' },
 ] as const;
 
-const products = [
-  {
-    href: localisedPath('/nextlife', locale),
-    name: 'NextLife AI',
-    caption: s.nav.productsCaption,
-    key: 'nextlife',
-  },
-] as const;
-
 const shop = SHOP_STRINGS[locale];
 const productsHref = localisedPath('/products', locale);
 const cartHref = localisedPath('/cart', locale);
@@ -49,8 +40,7 @@ const categories = visibleCategories().map((c) => ({
 }));
 
 const homeHref = localisedPath('/', locale);
-const nextlifeHref = localisedPath('/nextlife', locale);
-const productsActive = active === 'nextlife' || active === 'products';
+const productsActive = active === 'products';
 ---
 
 <header class="nav">
@@ -84,30 +74,6 @@ const productsActive = active === 'nextlife' || active === 'products';
           aria-hidden="true"
           data-nav-dropdown-panel
         >
-          {products.map((p) => (
-            <a
-              href={p.href}
-              class:list={[
-                'nav__panel-item',
-                { 'nav__panel-item--active': p.key === active },
-              ]}
-              role="menuitem"
-            >
-              <img
-                src="/images/logo/nextlife-ai-mark.jpg"
-                alt=""
-                class="nav__panel-mark"
-                width="44"
-                height="44"
-                loading="lazy"
-              />
-              <div class="nav__panel-text">
-                <div class="nav__panel-title">{p.name}</div>
-                <div class="nav__panel-caption">{p.caption}</div>
-              </div>
-            </a>
-          ))}
-          <div class="nav__panel-sep" role="separator"></div>
           {categories.map((c) => (
             <a href={c.href} class="nav__panel-item" role="menuitem">
               <span class={`nav__panel-icon tone-${c.tone}`} aria-hidden="true">
@@ -159,7 +125,7 @@ const productsActive = active === 'nextlife' || active === 'products';
         <span class="nav__cart-count" data-cart-count hidden></span>
       </a>
 
-      <a href={nextlifeHref} class="nav__cta">
+      <a href={productsHref} class="nav__cta">
         {s.nav.cta}
         <span class="nav__cta-arrow">→</span>
       </a>
@@ -349,15 +315,6 @@ const productsActive = active === 'nextlife' || active === 'products';
     border-bottom: 1px solid transparent;
   }
 
-  .nav__panel-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid var(--rule-strong);
-    background: #000;
-  }
 
   .nav__panel-text {
     min-width: 0;
@@ -385,13 +342,6 @@ const productsActive = active === 'nextlife' || active === 'products';
     line-height: 1.25;
   }
 
-  .nav__panel-caption {
-    font-family: var(--sans);
-    font-size: 12px;
-    color: var(--text-mute);
-    margin-top: 3px;
-    line-height: 1.45;
-  }
 
   .nav__panel-sep {
     position: relative;
