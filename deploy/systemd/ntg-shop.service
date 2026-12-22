@@ -1,0 +1,27 @@
+[Unit]
+Description=Next Technology Gate shop API (/api/*)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=deploy
+Group=deploy
+WorkingDirectory=/var/www/nexttechnologygate/current
+EnvironmentFile=/etc/ntg/shop.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/entry.mjs
+Restart=always
+RestartSec=3
+
+# Hardening: read-only system, writes only to the database directory.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ntg
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

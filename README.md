@@ -9,7 +9,7 @@ Built to satisfy Apple Developer Program enrollment requirements (per `docs/Next
 - **[Astro](https://astro.build/)** — static site generator; zero JS by default; MDX-friendly content collections for the legal documents.
 - **Vanilla CSS** with design tokens (`src/styles/globals.css`) — no Tailwind, no CSS framework runtime.
 - **No external fonts / images / analytics** — the site loads no third-party resources, which removes the cookie-consent-banner obligation entirely.
-- **Output:** prerendered HTML/CSS served by nginx, plus a small Node API server (`/api/*`, SQLite) for orders.
+- **Output:** prerendered HTML/CSS served by nginx, plus a small Node API server (`/api/*`, SQLite) for orders. Hosted on a Hetzner Cloud server (see Deploying).
 
 ## Run
 
@@ -54,96 +54,33 @@ Everything sold is configured in `src/data/catalog/` (products, options, prices 
 
 Legal content lives in `src/content/legal/*.md` and is mirrored from the source-of-truth under `../docs/legal/` in the main project. Update the source docs first, then `cp docs/legal/*.md nexttechnologygate-site/src/content/legal/`.
 
-## Deploying to Hetzner
+## Deploying
 
-The build has two parts (Astro hybrid output):
+Production runs on a Hetzner Cloud server (Ubuntu 24.04): nginx serves the prerendered pages from `dist/client`, and a small Node service (`dist/server/entry.mjs`, systemd unit `ntg-shop`) handles `/api/*` with a SQLite database. DNS is on Cloudflare. Everything needed is in [`deploy/`](deploy/):
 
-- `dist/client/`: every page, prerendered. nginx serves these files directly.
-- `dist/server/entry.mjs`: the small Node API server for `/api/*` (orders, email verification, Postmark webhook, health). It needs Node ≥ 22.18 and a writable directory for the SQLite database.
+| File | Purpose |
+|---|---|
+| `deploy/provision.sh` | One-time server setup, run as root: Node LTS, pnpm, nginx, certbot, firewall, `deploy` user, directories, systemd units, nightly DB backup, `ntg-orders` command |
+| `deploy/deploy.sh` | Every deploy, run locally: test, build, upload a new release, switch atomically, health-check, automatic rollback |
+| `deploy/enable-https.sh` | After DNS points at the server: Let's Encrypt certificate and the HTTPS nginx site |
+| `deploy/shop.env.template` | The server environment (`/etc/ntg/shop.env`) |
+| `deploy/nginx/`, `deploy/systemd/` | nginx site and snippets; shop service and backup timer |
 
-```bash
-# on the Hetzner box (once)
-sudo mkdir -p /var/www/nexttechnologygate /var/lib/ntg /etc/ntg
-sudo chown deploy:deploy /var/www/nexttechnologygate /var/lib/ntg
-sudo cp .env.example /etc/ntg/shop.env   # then edit: NODE_ENV=production, SITE_URL=https://nexttechnologygate.com,
-                                         # SHOP_DATABASE_PATH=/var/lib/ntg/shop.db, MAIL_TRANSPORT=postmark, tokens, TRUST_PROXY=1
-sudo chmod 600 /etc/ntg/shop.env
-```
-
-systemd unit, `/etc/systemd/system/ntg-shop.service`:
-
-```ini
-[Unit]
-Description=Next Technology Gate shop API
-After=network.target
-
-[Service]
-User=deploy
-WorkingDirectory=/var/www/nexttechnologygate
-EnvironmentFile=/etc/ntg/shop.env
-ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server/entry.mjs
-Restart=always
-NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/var/lib/ntg
-
-[Install]
-WantedBy=multi-user.target
-```
-
-nginx vhost, `/etc/nginx/sites-available/nexttechnologygate`:
-
-```nginx
-server {
-  listen 443 ssl http2;
-  server_name nexttechnologygate.com www.nexttechnologygate.com;
-
-  root /var/www/nexttechnologygate/client;
-  index index.html;
-
-  ssl_certificate     /etc/letsencrypt/live/nexttechnologygate.com/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/nexttechnologygate.com/privkey.pem;
-  include /etc/letsencrypt/options-ssl-nginx.conf;
-
-  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
-  add_header X-Content-Type-Options "nosniff" always;
-  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()" always;
-  add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';" always;
-
-  location / {
-    try_files $uri $uri/ $uri.html /404.html;
-  }
-
-  location /api/ {
-    proxy_pass http://127.0.0.1:4322;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;   # the API trusts only this header (TRUST_PROXY=1)
-    proxy_set_header X-Forwarded-Proto $scheme;
-    client_max_body_size 300k;
-  }
-
-  location = /health {
-    access_log off;
-    return 200 "ok\n";
-  }
-}
-```
-
-Deploy from CI:
+**First time**
 
 ```bash
-pnpm install --frozen-lockfile && pnpm test && pnpm build
-# dist/ becomes client/ + server/; the server bundle resolves zod and the
-# Astro runtime from node_modules, so ship the manifest too. node_modules
-# on the box is excluded from --delete and rebuilt from the lockfile.
-rsync -avz --delete --exclude node_modules dist/ package.json pnpm-lock.yaml deploy@hetzner:/var/www/nexttechnologygate/
-ssh deploy@hetzner 'cd /var/www/nexttechnologygate && pnpm install --prod --frozen-lockfile && sudo systemctl restart ntg-shop'
+scp -r deploy root@SERVER:/root/ && ssh root@SERVER 'bash /root/deploy/provision.sh'
+ssh root@SERVER 'nano /etc/ntg/shop.env'            # Postmark (+ Stripe) secrets
+DEPLOY_HOST=deploy@SERVER deploy/deploy.sh          # site now at http://SERVER/
+# Cloudflare: A records @ and www → SERVER (DNS only / grey cloud for now)
+ssh root@SERVER 'bash /root/deploy/enable-https.sh'
 ```
 
-Point the uptime monitor at `https://nexttechnologygate.com/api/health`: it checks the database and also nudges the email worker. Back up `/var/lib/ntg/shop.db` nightly (`sqlite3 /var/lib/ntg/shop.db ".backup '/backups/shop-$(date +%F).db'"`): it holds the order evidence.
+Once HTTPS works you can turn Cloudflare's proxy (orange cloud) on with SSL mode **Full (strict)**. nginx restores the visitor's real IP from Cloudflare's headers, which matters because the shop records IPs as evidence.
 
-TLS renewal is handled by `certbot renew` in a systemd timer — no site-side changes needed.
+**Every deploy:** `DEPLOY_HOST=deploy@SERVER deploy/deploy.sh` · **Undo:** `DEPLOY_HOST=deploy@SERVER deploy/deploy.sh rollback`
+
+**On the server:** `ntg-orders list`, `ntg-orders evidence REF --out /var/backups/ntg/REF.md`, `ntg-orders deliver REF`, `ntg-orders check-files`. Logs: `journalctl -u ntg-shop`. The database is backed up nightly to `/var/backups/ntg/` (30 days); enable Hetzner server backups as well. Point an uptime monitor at `https://nexttechnologygate.com/api/health`.
 
 ### Postmark
 

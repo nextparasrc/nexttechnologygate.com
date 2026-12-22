@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up the shop database (order evidence)
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+# .backup is safe while the shop is running (consistent snapshot, WAL-aware).
+ExecStart=/bin/sh -c 'f=/var/backups/ntg/shop-$(date -u +%%Y-%%m-%%d).db && sqlite3 /var/lib/ntg/shop.db ".backup $f" && gzip -f "$f" && find /var/backups/ntg -name "shop-*.db.gz" -mtime +30 -delete'
