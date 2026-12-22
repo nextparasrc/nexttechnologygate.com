@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Next Technology Gate — Products &amp; Services mockups</title>
+<style>
+  :root {
+    --bg: #0f0f10; --bg-elevated: #17171a;
+    --text: #e8e6e1; --text-mute: #a5a29a; --text-dim: #6c6963;
+    --accent: #8ba7d6;
+    --rule: rgba(232,230,225,.09); --rule-strong: rgba(232,230,225,.2);
+    --serif: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono: 'SF Mono',ui-monospace,Menlo,monospace;
+    --blue: 59,130,246; --green: 34,211,166; --purple: 139,92,246; --amber: 245,180,80;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #08080a; color: var(--text); font-family: var(--sans); padding: 40px 24px 120px; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Mockup chrome ---------- */
+  .doc-head { max-width: 1180px; margin: 0 auto 48px; }
+  .doc-head h1 { font-family: var(--serif); font-weight: 500; font-size: 40px; letter-spacing: -.02em; }
+  .doc-head p { color: var(--text-mute); margin-top: 10px; max-width: 70ch; line-height: 1.6; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .toc a { font-size: 12.5px; border: 1px solid var(--rule-strong); padding: 6px 12px; border-radius: 999px; color: var(--text-mute); }
+  .toc a:hover { color: var(--text); border-color: var(--text); }
+
+  .frame { max-width: 1180px; margin: 0 auto 72px; }
+  .frame__label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; gap: 16px; flex-wrap: wrap; }
+  .frame__label b { font-family: var(--serif); font-size: 22px; font-weight: 500; }
+  .frame__label span { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+  .frame__notes { font-size: 13px; color: var(--text-mute); line-height: 1.6; margin: 0 0 14px; max-width: 90ch; }
+  .frame__notes code { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .screen { background: var(--bg); border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden; position: relative; isolation: isolate; }
+  .screen::before { content:''; position:absolute; width:700px; height:700px; top:-260px; right:-200px; background: radial-gradient(circle, rgba(var(--blue),.18), rgba(var(--green),.06) 40%, transparent 70%); filter: blur(60px); z-index:-1; }
+  .browserbar { display:flex; gap:6px; align-items:center; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: #121214; }
+  .browserbar i { width:10px; height:10px; border-radius:50%; background: #2a2a2e; display:block; }
+  .browserbar .url { margin-left: 12px; font-family: var(--mono); font-size: 11.5px; color: var(--text-dim); background: #1b1b1e; padding: 4px 12px; border-radius: 6px; }
+  .wrap { padding: 0 44px; }
+  .anno { display:inline-block; font-family: var(--mono); font-size: 10.5px; color: #f5b450; border: 1px dashed rgba(245,180,80,.5); padding: 2px 7px; border-radius: 4px; margin-left: 8px; vertical-align: middle; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+  /* ---------- Site primitives ---------- */
+  .meta { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(var(--blue),.85); }
+  .serif { font-family: var(--serif); }
+  h2.s { font-family: var(--serif); font-weight: 500; font-size: 38px; letter-spacing: -.015em; line-height: 1.1; }
+  h1.s { font-family: var(--serif); font-weight: 500; font-size: 56px; letter-spacing: -.02em; line-height: 1.02; }
+  .lede { color: var(--text-mute); font-size: 17px; line-height: 1.7; max-width: 62ch; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 13px 22px; border-radius:999px; font-size: 14px; font-weight:600; border:1.5px solid var(--text); background: var(--text); color: var(--bg); white-space: nowrap; }
+  .btn--ghost { background: transparent; color: var(--text); border-color: var(--rule-strong); }
+  .btn--block { width: 100%; justify-content: center; }
+  .link { color: var(--accent); border-bottom: 1px solid rgba(139,167,214,.35); }
+  .chip { font-size: 12.5px; padding: 7px 14px; border-radius: 999px; border:1px solid var(--rule-strong); color: var(--text-mute); white-space: nowrap; }
+  .chip--on { color: var(--bg); background: var(--text); border-color: var(--text); }
+  .tag { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); }
+
+  /* Nav */
+  .nav { display:flex; justify-content: space-between; align-items: center; padding: 20px 44px; border-bottom: 1px solid var(--rule); gap: 24px; }
+  .nav__brand { font-family: var(--serif); font-size: 17px; }
+  .nav__brand em { font-size: 13px; color: var(--text-dim); }
+  .nav__links { display:flex; gap: 30px; font-size: 14px; color: var(--text-mute); }
+  .nav__links .on { color: var(--text); }
+  .nav__end { display:flex; gap: 16px; align-items:center; font-size: 13px; color: var(--text-dim); }
+  .cartbtn { position: relative; display:inline-flex; align-items:center; justify-content:center; width: 38px; height: 38px; border:1px solid var(--rule-strong); border-radius: 999px; color: var(--text); }
+  .cartbtn b { position:absolute; top:-5px; right:-5px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--bg); font-size: 10.5px; display:grid; place-items:center; padding: 0 5px; }
+  .navcta { border:1px solid var(--rule-strong); border-radius:999px; padding: 9px 16px; color: var(--text); font-weight: 600; font-size: 13px; }
+
+  /* Dropdown */
+  .dd { position:absolute; top: 62px; left: 300px; width: 340px; background: var(--bg-elevated); border:1px solid var(--rule-strong); padding: 4px; box-shadow: 0 12px 32px rgba(0,0,0,.45); z-index: 5; }
+  .dd__item { display:flex; gap: 12px; padding: 11px 14px; align-items:flex-start; }
+  .dd__item:hover { background: rgba(232,230,225,.04); }
+  .dd__mark { width: 36px; height: 36px; border-radius: 8px; border:1px solid var(--rule-strong); display:grid; place-items:center; flex-shrink:0; }
+  .dd__t { font-family: var(--serif); font-size: 15px; }
+  .dd__c { font-size: 12px; color: var(--text-mute); margin-top: 2px; }
+  .dd__sep { border-top: 1px solid var(--rule); margin: 4px 0; }
+  .dd__all { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; padding: 10px 14px 8px; color: var(--accent); }
+
+  /* Cover art (generated SVG per product) */
+  .cover { aspect-ratio: 16/10; border-radius: 4px; border: 1px solid var(--rule-strong); position: relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding: 16px; isolation:isolate; background: #111114; }
+  .cover::before { content:''; position:absolute; inset:-30%; z-index:-1; background: radial-gradient(circle at 80% 15%, rgba(var(--c),.45), transparent 55%), radial-gradient(circle at 10% 100%, rgba(var(--c2),.25), transparent 50%); }
+  .cover::after { content:''; position:absolute; inset:0; z-index:-1; background-image: linear-gradient(rgba(232,230,225,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(232,230,225,.05) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(180deg, transparent, #000); }
+  .cover__icon { width: 34px; height: 34px; border-radius: 8px; display:grid; place-items:center; background: rgba(var(--c),.15); border:1px solid rgba(var(--c),.4); color: rgb(var(--c)); }
+  .cover__label { font-family: var(--serif); font-size: 19px; line-height: 1.15; max-width: 14ch; }
+  .cover__kind { position:absolute; top: 16px; right: 16px; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--text-mute); }
+  .t-blue { --c: var(--blue); --c2: var(--green); }
+  .t-green { --c: var(--green); --c2: var(--blue); }
+  .t-purple { --c: var(--purple); --c2: var(--blue); }
+  .t-amber { --c: var(--amber); --c2: var(--purple); }
+
+  /* Product card */
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { display:flex; flex-direction:column; gap: 12px; }
+  .card__title { font-family: var(--serif); font-size: 19px; line-height: 1.25; }
+  .card__sub { font-size: 13.5px; color: var(--text-mute); line-height: 1.5; }
+  .card__foot { display:flex; justify-content: space-between; align-items:center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .price { font-family: var(--serif); font-size: 19px; }
+  .price small { font-family: var(--sans); font-size: 11px; color: var(--text-dim); letter-spacing: .08em; text-transform: uppercase; margin-right: 4px; }
+  .add { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+
+  /* Category row on home */
+  .cats { display:grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .cat { background: var(--bg); padding: 22px 20px; display:flex; flex-direction:column; gap: 10px; min-height: 200px; }
+  .cat__icon { width: 38px; height: 38px; border-radius: 50%; display:grid; place-items:center; color: rgb(var(--c)); background: rgba(var(--c),.1); border: 1.5px solid rgba(var(--c),.3); }
+  .cat__t { font-family: var(--serif); font-size: 17.5px; }
+  .cat__s { font-size: 12.5px; color: var(--text-mute); line-height: 1.5; }
+  .cat__n { margin-top:auto; font-size: 12px; color: var(--accent); font-weight: 600; }
+
+  /* Split */
+  .split { display:grid; grid-template-columns: 170px 1fr; gap: 48px; }
+
+  /* Product detail */
+  .pd { display:grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: start; }
+  .crumbs { font-size: 12.5px; color: var(--text-dim); }
+  .crumbs a { color: var(--text-mute); }
+  .facts { display:flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--text-mute); margin-top: 18px; }
+  .facts b { color: var(--text); font-weight: 600; }
+  .buy { border: 1px solid var(--rule-strong); background: linear-gradient(135deg, rgba(23,23,26,.8), rgba(11,11,14,.7)); padding: 22px; position: sticky; top: 20px; }
+  .opt { display:flex; justify-content:space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--rule-strong); border-radius: 4px; margin-bottom: 8px; align-items: center; }
+  .opt--on { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,167,214,.14); }
+  .opt__r { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--text-dim); flex-shrink: 0; }
+  .opt--on .opt__r { border: 4px solid var(--accent); }
+  .opt__l { font-size: 14px; }
+  .opt__d { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .opt__p { font-family: var(--serif); font-size: 16px; }
+  .assure { font-size: 12px; color: var(--text-dim); line-height: 1.6; margin-top: 14px; display:grid; gap: 6px; }
+  .assure div::before { content: '✓ '; color: rgb(var(--green)); }
+  .block { border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 32px; }
+  .block h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin-bottom: 16px; }
+  .learn { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; font-size: 14px; color: var(--text-mute); line-height: 1.5; }
+  .learn div::before { content: '✓'; color: var(--accent); margin-right: 10px; }
+  .mod { display:flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+  .mod span:first-child { font-family: var(--serif); }
+  .mod span:last-child { color: var(--text-dim); font-size: 12.5px; }
+  ul.plain { padding-left: 18px; color: var(--text-mute); font-size: 14px; line-height: 1.8; }
+
+  /* Cart */
+  .line { display:grid; grid-template-columns: 96px 1fr auto auto; gap: 20px; align-items:center; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .line .cover { aspect-ratio: 16/10; padding: 8px; }
+  .line .cover__icon { width: 24px; height: 24px; }
+  .qty { display:inline-flex; border:1px solid var(--rule-strong); border-radius: 999px; overflow:hidden; font-size: 14px; }
+  .qty span { padding: 6px 12px; }
+  .qty span:nth-child(2) { border-inline: 1px solid var(--rule); min-width: 36px; text-align: center; }
+  .qty--fixed { font-size: 12px; color: var(--text-dim); }
+  .sum { border:1px solid var(--rule-strong); padding: 22px; }
+  .sum__row { display:flex; justify-content: space-between; font-size: 14px; color: var(--text-mute); padding: 6px 0; }
+  .sum__row--total { color: var(--text); font-family: var(--serif); font-size: 21px; border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 14px; }
+  .remove { font-size: 12px; color: var(--text-dim); text-decoration: underline; }
+
+  /* Form */
+  .field { margin-bottom: 18px; }
+  .field label { display:block; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .input { background: var(--bg-elevated); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 12px 14px; font-family: var(--serif); font-size: 16px; color: var(--text-dim); font-style: italic; }
+  .row2 { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .check { display:flex; gap: 12px; font-size: 13.5px; color: var(--text-mute); line-height: 1.55; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .box { width: 16px; height: 16px; border: 1.5px solid var(--text-dim); border-radius: 3px; flex-shrink:0; margin-top: 2px; }
+  .notice { border: 1px solid rgba(var(--amber),.4); background: rgba(var(--amber),.06); padding: 14px 16px; font-size: 13.5px; color: var(--text-mute); line-height: 1.6; border-radius: 4px; }
+  .notice b { color: var(--text); }
+  .success { border: 1px solid rgba(var(--green),.4); background: rgba(var(--green),.06); padding: 22px; border-radius: 4px; }
+
+  /* Mobile frame */
+  .phone { width: 390px; border: 1px solid var(--rule-strong); border-radius: 28px; overflow:hidden; background: var(--bg); }
+  .phones { display:flex; gap: 32px; flex-wrap: wrap; }
+  .phone .nav { padding: 16px 18px; }
+  .phone .wrap { padding: 0 18px; }
+  .stickybar { display:flex; justify-content: space-between; align-items:center; padding: 12px 18px; border-top: 1px solid var(--rule-strong); background: var(--bg-elevated); }
+
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Plan section */
+  .plan { max-width: 1180px; margin: 0 auto 72px; display:grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+  .plan div { border:1px solid var(--rule-strong); padding: 18px; border-radius: 6px; font-size: 13px; color: var(--text-mute); line-height: 1.6; }
+  .plan h4 { font-family: var(--serif); font-weight: 500; font-size: 17px; color: var(--text); margin-bottom: 8px; }
+  .plan code { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+</svg>
+
+<header class="doc-head">
+  <div class="meta">Mockups · for review before build</div>
+  <h1>Products &amp; Services: purchasable catalogue</h1>
+  <p>
+    Every new screen uses the existing site’s design: the same dark editorial palette, serif headings,
+    navigation and footer. Amber dashed tags <span class="anno">like this</span> are notes for review, not part of the design.
+    Prices and copy are placeholders.
+  </p>
+  <nav class="toc">
+    <a href="#plan">0 · Build plan</a>
+    <a href="#nav">1 · Nav + dropdown</a>
+    <a href="#home">2 · Home, new section</a>
+    <a href="#catalog">3 · /products</a>
+    <a href="#course">4 · Course page</a>
+    <a href="#service">5 · Service page</a>
+    <a href="#cart">6 · Cart</a>
+    <a href="#checkout">7 · Checkout</a>
+    <a href="#sent">8 · Check your email</a>
+    <a href="#emails">8b · Emails</a>
+    <a href="#paid">8c · Payment &amp; download</a>
+    <a href="#mobile">9 · Mobile</a>
+  </nav>
+</header>
+
+<!-- ============ 0 PLAN ============ -->
+<section class="plan" id="plan">
+  <div><h4>Config-driven catalogue</h4>All products live in <code>src/data/catalog/*</code> (bilingual EN/TR, prices in cents, options/tiers, status <code>active|hidden</code>). Store rules live in <code>src/data/commerce.ts</code>. Adding a product means editing config only. No page code changes.</div>
+  <div><h4>New routes (EN + TR)</h4><code>/products</code>, <code>/products/[slug]</code>, <code>/cart</code>, <code>/checkout</code> and a <code>/sales-terms</code> page. Each page file is a thin wrapper around one shared view component, so the EN and TR versions can't drift apart.</div>
+  <div><h4>Cart</h4>A small browser-only cart: it stores only product IDs, the chosen option and the quantity. Prices are always read from the catalogue, never from storage. Digital items are limited to one copy each. The cart badge stays in sync across open tabs.</div>
+  <div><h4>Light backend (Hetzner)</h4>Product pages stay static. Only <code>/api/*</code> runs on a small Node server, backed by SQLite. The server recalculates every price, then records the IP address, browser, time and exact consent wording with each order. Every step is written to a log that can't be edited afterwards.</div>
+  <div><h4>Verify → pay → deliver</h4>The buyer confirms their email with a one-time link before paying. Card payment uses 3-D Secure, with Stripe as the first processor (in test mode for now). After payment, the files go out automatically by email from Postmark as links that expire and allow a limited number of downloads. Each download is logged.</div>
+  <div><h4>Existing structure kept</h4>The nav keeps “Our Products” (NextLife AI plus the new catalogue) and gains a cart icon. The home page gains one “Products &amp; Services” section. The footer gains a Products link. All other pages stay as they are.</div>
+</section>
+
+<!-- ============ 1 NAV ============ -->
+<section class="frame" id="nav">
+  <div class="frame__label"><b>1 · Navigation with products dropdown open</b><span>all pages</span></div>
+  <p class="frame__notes">The dropdown lists NextLife AI first, then the five new categories, generated from <code>categories.ts</code>. The cart icon shows a live item count and stays visible on mobile, where the “Get NextLife AI” button is already hidden.</p>
+  <div class="screen" style="height: 470px;">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com</span></div>
+    <div class="nav">
+      <div class="nav__brand">Next Technology Gate <em>Ltd</em></div>
+      <div class="nav__links"><span class="on">Our Products ▾</span><span>About</span><span>Company</span><span>Contact</span></div>
+      <div class="nav__end">Türkçe <a class="cartbtn" aria-label="Cart"><svg class="i"><use href="#i-cart"/></svg><b>2</b></a><span class="navcta">Get NextLife AI →</span></div>
+    </div>
+    <div class="dd">
+      <div class="dd__item"><div class="dd__mark" style="background:#000;color:rgb(var(--green))"><svg class="i"><use href="#i-mobile"/></svg></div><div><div class="dd__t">NextLife AI</div><div class="dd__c">A companion for gambling and betting recovery</div></div></div>
+      <div class="dd__sep"></div>
+      <div class="dd__item t-blue"><div class="dd__mark" style="color:rgb(var(--c))"><svg class="i"><use href="#i-book"/></svg></div><div><div class="dd__t">Courses &amp; E-books</div><div class="dd__c">Self-paced PDF &amp; e-book training packages</div></div></div>
+      <div class="dd__item t-purple"><div class="dd__mark" style="color:rgb(var(--c))"><svg class="i"><use href="#i-package"/></svg></div><div><div class="dd__t">Prompt Packs &amp; Templates</div></div></div>
+      <div class="dd__item t-green"><div class="dd__mark" style="color:rgb(var(--c))"><svg class="i"><use href="#i-user"/></svg></div><div><div class="dd__t">One-on-One Training</div></div></div>
+      <div class="dd__item t-blue"><div class="dd__mark" style="color:rgb(var(--c))"><svg class="i"><use href="#i-code"/></svg></div><div><div class="dd__t">Software Development</div></div></div>
+      <div class="dd__item t-amber"><div class="dd__mark" style="color:rgb(var(--c))"><svg class="i"><use href="#i-sparkles"/></svg></div><div><div class="dd__t">AI Content Production</div></div></div>
+      <div class="dd__all">View all products &amp; services →</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 HOME ============ -->
+<section class="frame" id="home">
+  <div class="frame__label"><b>2 · Home: new “Products &amp; Services” section</b><span>/ and /tr/</span></div>
+  <p class="frame__notes">Inserted between the existing NextLife AI callout and the “How We Work” section. The hero lede gains one sentence mentioning the new offerings. Nothing else on the page changes.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/</span></div>
+    <div class="wrap" style="padding-block: 28px 8px;">
+      <div style="border:1px dashed var(--rule-strong); padding: 18px; color: var(--text-dim); font-size: 13px; text-align:center;">… existing hero and NextLife AI callout (unchanged) …</div>
+    </div>
+    <div class="wrap" style="padding-block: 48px 56px;">
+      <div class="split">
+        <div><div class="meta" style="padding-top:8px">Products &amp; Services</div></div>
+        <div>
+          <h2 class="s" style="margin-bottom:14px">Learn it, or have us build it.</h2>
+          <p class="lede" style="margin-bottom: 30px;">Self-paced courses and digital toolkits, private training, fixed-scope software development and AI content production, all available to order online.</p>
+          <div class="cats">
+            <div class="cat t-blue"><div class="cat__icon"><svg class="i"><use href="#i-book"/></svg></div><div class="cat__t">Courses &amp; E-books</div><div class="cat__s">Self-paced PDF &amp; e-book training packages.</div><div class="cat__n">5 products →</div></div>
+            <div class="cat t-purple"><div class="cat__icon"><svg class="i"><use href="#i-package"/></svg></div><div class="cat__t">Prompt Packs &amp; Templates</div><div class="cat__s">AI prompt libraries and video templates.</div><div class="cat__n">5 products →</div></div>
+            <div class="cat t-green"><div class="cat__icon"><svg class="i"><use href="#i-user"/></svg></div><div class="cat__t">One-on-One Training</div><div class="cat__s">Private online sessions, tailored to you.</div><div class="cat__n">1 service →</div></div>
+            <div class="cat t-blue"><div class="cat__icon"><svg class="i"><use href="#i-code"/></svg></div><div class="cat__t">Software Development</div><div class="cat__s">Mobile, front-end &amp; back-end packages.</div><div class="cat__n">3 services →</div></div>
+            <div class="cat t-amber"><div class="cat__icon"><svg class="i"><use href="#i-sparkles"/></svg></div><div class="cat__t">AI Content Production</div><div class="cat__s">AI-assisted articles, social posts and brand copy.</div><div class="cat__n">1 service →</div></div>
+          </div>
+          <div style="margin-top:28px"><span class="btn">Browse all products →</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap" style="padding-bottom: 28px;">
+      <div style="border:1px dashed var(--rule-strong); padding: 18px; color: var(--text-dim); font-size: 13px; text-align:center;">… existing “How We Work” and closing quote (unchanged) …</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 CATALOG ============ -->
+<section class="frame" id="catalog">
+  <div class="frame__label"><b>3 · Catalogue</b><span>/products · /tr/products</span></div>
+  <p class="frame__notes">Category chips are plain anchor links to each section and need no JavaScript. Each category is one section with a 3-column grid. A product with several tiers shows “From $X”. Until real images exist, each product shows a generated SVG cover in its category colour. The prompts for real images live in <code>src/data/image-prompts.ts</code>. Save a generated image at the path its entry names and it replaces the SVG cover automatically, with no config change.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/products</span></div>
+    <div class="nav">
+      <div class="nav__brand">Next Technology Gate <em>Ltd</em></div>
+      <div class="nav__links"><span class="on">Our Products ▾</span><span>About</span><span>Company</span><span>Contact</span></div>
+      <div class="nav__end">Türkçe <a class="cartbtn"><svg class="i"><use href="#i-cart"/></svg><b>2</b></a><span class="navcta">Get NextLife AI →</span></div>
+    </div>
+    <div class="wrap" style="padding-block: 56px 20px;">
+      <div class="meta">Products &amp; Services</div>
+      <h1 class="s" style="margin: 18px 0 20px;">Everything we offer, <span class="serif" style="font-style:italic;font-weight:400">priced up front.</span></h1>
+      <p class="lede">Digital products are delivered by email as PDF, e-book or ZIP files. For services, we confirm scope and timeline by email within 2 business days of your order.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top: 30px;">
+        <span class="chip chip--on">All</span><span class="chip">Courses &amp; E-books</span><span class="chip">Prompt Packs &amp; Templates</span><span class="chip">One-on-One Training</span><span class="chip">Software Development</span><span class="chip">AI Content</span>
+      </div>
+    </div>
+
+    <div class="wrap" style="padding-block: 36px 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--rule); padding-bottom: 14px; margin-bottom: 24px;">
+        <div><div class="meta">01 · Digital</div><h2 class="s" style="font-size:30px;margin-top:8px">Courses &amp; E-books</h2></div>
+        <span class="tag">Delivered by email · PDF + EPUB</span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-book"/></svg></div><span class="cover__kind">E-book</span><div class="cover__label">Machine Learning Foundations</div></div>
+          <div class="tag">Beginner · ~420 pages</div>
+          <div class="card__title">Machine Learning Foundations: Python &amp; R in Practice</div>
+          <div class="card__sub">Build regression, classification and clustering models step by step, with code templates for every chapter.</div>
+          <div class="card__foot"><span class="price">$49.99</span><span class="add">Add to cart +</span></div>
+        </div>
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-book"/></svg></div><span class="cover__kind">E-book</span><div class="cover__label">Deep Learning with Python</div></div>
+          <div class="tag">Intermediate · ~360 pages</div>
+          <div class="card__title">Deep Learning with Python: Neural Networks from First Principles</div>
+          <div class="card__sub">From a single neuron to CNNs and sequence models, built and trained in code.</div>
+          <div class="card__foot"><span class="price">$44.99</span><span class="add" style="color:rgb(var(--green))">✓ In cart</span></div>
+        </div>
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-book"/></svg></div><span class="cover__kind">E-book</span><div class="cover__label">Generative AI &amp; Prompting</div></div>
+          <div class="tag">All levels · ~180 pages</div>
+          <div class="card__title">Generative AI &amp; Prompt Engineering for Professionals</div>
+          <div class="card__sub">Practical prompting patterns for writing, analysis and everyday automation.</div>
+          <div class="card__foot"><span class="price">$29.99</span><span class="add">Add to cart +</span></div>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-dim);margin-top:16px">+ Data Science with Python, App Development with Flutter</p>
+    </div>
+
+    <div class="wrap" style="padding-block: 36px 56px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--rule); padding-bottom: 14px; margin-bottom: 24px;">
+        <div><div class="meta">04 · Service</div><h2 class="s" style="font-size:30px;margin-top:8px">Software Development</h2></div>
+        <span class="tag">Scope confirmed within 2 business days</span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-mobile"/></svg></div><span class="cover__kind">Service</span><div class="cover__label">Mobile Apps</div></div>
+          <div class="tag">iOS + Android · 2 – 16 weeks</div>
+          <div class="card__title">Mobile Application Development</div>
+          <div class="card__sub">From a clickable prototype to a store-ready iOS and Android app, delivered with full source code.</div>
+          <div class="card__foot"><span class="price"><small>From</small>$1,900</span><span class="add">Choose option →</span></div>
+        </div>
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-code"/></svg></div><span class="cover__kind">Service</span><div class="cover__label">Front-end</div></div>
+          <div class="tag">Websites &amp; web apps</div>
+          <div class="card__title">Front-end Development</div>
+          <div class="card__sub">Fast, accessible landing pages, marketing sites and web-app interfaces.</div>
+          <div class="card__foot"><span class="price"><small>From</small>$900</span><span class="add">Choose option →</span></div>
+        </div>
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-code"/></svg></div><span class="cover__kind">Service</span><div class="cover__label">Back-end</div></div>
+          <div class="tag">APIs · databases · integrations</div>
+          <div class="card__title">Back-end Development</div>
+          <div class="card__sub">APIs, databases, authentication and third-party integrations, built for production.</div>
+          <div class="card__foot"><span class="price"><small>From</small>$1,500</span><span class="add">Choose option →</span></div>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-dim);margin-top:16px">Next section: 05 · AI Content Production <span class="anno">video production products exist in config but are hidden (status: hidden)</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 COURSE ============ -->
+<section class="frame" id="course">
+  <div class="frame__label"><b>4 · Product page: digital course</b><span>/products/machine-learning-foundations</span></div>
+  <p class="frame__notes">The section layout follows the reference course page: subtitle, what you’ll learn, course content, requirements, description and who it’s for. All copy is written by us. We won’t show ratings or student counts, because the course has no real reviews yet and invented ones would mislead buyers and hurt us in a payment-provider review. The buy box stays on screen while scrolling (sticky).</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/products/machine-learning-foundations</span></div>
+    <div class="wrap" style="padding-block: 40px 56px;">
+      <div class="crumbs"><a>Products</a> / <a>Courses &amp; E-books</a> / Machine Learning Foundations</div>
+      <div class="pd" style="margin-top: 26px;">
+        <div>
+          <h1 class="s" style="font-size:46px">Machine Learning Foundations: Python &amp; R in Practice</h1>
+          <p class="lede" style="margin-top:16px">Learn to build, evaluate and improve machine learning models in Python and R, with ready-to-run code templates for every technique.</p>
+          <div class="facts"><span><b>Level</b> Beginner</span><span><b>Format</b> PDF · EPUB · Code (ZIP)</span><span><b>Length</b> ~420 pages</span><span><b>Language</b> English</span></div>
+
+          <div class="block">
+            <h3>What you’ll learn</h3>
+            <div class="learn">
+              <div>Prepare real datasets: missing values, encoding, scaling</div>
+              <div>Build and compare regression models</div>
+              <div>Classify with logistic regression, SVM, trees and forests</div>
+              <div>Segment customers with K-Means and hierarchical clustering</div>
+              <div>Apply association rules and reinforcement learning basics</div>
+              <div>Process text with a bag-of-words NLP pipeline</div>
+              <div>Train your first neural networks</div>
+              <div>Tune models with cross-validation and gradient boosting</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Course content <span style="font-size:13px;color:var(--text-dim);font-family:var(--sans)">· 10 modules · 64 lessons</span></h3>
+            <div class="mod"><span>01 · Getting started &amp; data preprocessing</span><span>6 lessons</span></div>
+            <div class="mod"><span>02 · Regression</span><span>9 lessons</span></div>
+            <div class="mod"><span>03 · Classification</span><span>10 lessons</span></div>
+            <div class="mod"><span>04 · Clustering</span><span>5 lessons</span></div>
+            <div class="mod" style="color:var(--text-dim)"><span>… 6 more modules</span><span>Show all ▾</span></div>
+          </div>
+
+          <div class="block"><h3>Requirements</h3><ul class="plain"><li>High-school level mathematics</li><li>No prior programming experience needed; setup is covered in module 1</li></ul></div>
+          <div class="block"><h3>Description</h3><p class="lede" style="font-size:15px">Two or three paragraphs of original copy …</p></div>
+          <div class="block"><h3>Who this is for</h3><ul class="plain"><li>Anyone curious about machine learning who wants a hands-on start</li><li>Analysts moving from spreadsheets to code</li></ul></div>
+        </div>
+
+        <aside class="buy">
+          <div class="cover t-blue" style="margin-bottom:18px"><div class="cover__icon"><svg class="i"><use href="#i-book"/></svg></div><span class="cover__kind">E-book</span><div class="cover__label">Machine Learning Foundations</div></div>
+          <div class="price" style="font-size:34px">$49.99</div>
+          <div style="font-size:12px;color:var(--text-dim);margin:4px 0 18px">One-time purchase · USD</div>
+          <span class="btn btn--block">Add to cart</span>
+          <div style="height:8px"></div>
+          <span class="btn btn--ghost btn--block">Buy now</span>
+          <div class="assure">
+            <div>Delivered to your email as PDF + EPUB</div>
+            <div>Includes code templates (ZIP)</div>
+            <div>Lifetime access to the files you download</div>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-dim);margin-top:14px;border-top:1px solid var(--rule);padding-top:12px">See <span class="link">delivery &amp; refunds</span></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 SERVICE ============ -->
+<section class="frame" id="service">
+  <div class="frame__label"><b>5 · Product page: service with tiers</b><span>/products/mobile-app-development</span></div>
+  <p class="frame__notes">Services have options (package tiers, session packs), each with its own price and timeline, defined in config. The buyer picks one option, then adds it to the cart. For services the “What you’ll learn” heading becomes “What’s included”, and there is no curriculum.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/products/mobile-app-development</span></div>
+    <div class="wrap" style="padding-block: 40px 56px;">
+      <div class="crumbs"><a>Products</a> / <a>Software Development</a> / Mobile Application Development</div>
+      <div class="pd" style="margin-top: 26px;">
+        <div>
+          <h1 class="s" style="font-size:46px">Mobile Application Development</h1>
+          <p class="lede" style="margin-top:16px">From a clickable prototype to a store-ready iOS and Android app, built by the team behind NextLife AI and delivered with full source code.</p>
+          <div class="facts"><span><b>Platforms</b> iOS · Android</span><span><b>Deliverable</b> Source code + store builds</span><span><b>Support</b> 30 days after launch</span></div>
+          <div class="block">
+            <h3>What’s included</h3>
+            <div class="learn">
+              <div>Discovery workshop and written specification</div>
+              <div>UX flows and high-fidelity screen designs</div>
+              <div>Cross-platform build for iOS and Android</div>
+              <div>Back-end, auth and analytics setup as scoped</div>
+              <div>App Store and Google Play submission</div>
+              <div>Full source code and handover documentation</div>
+            </div>
+          </div>
+          <div class="block"><h3>How it works</h3>
+            <div class="mod"><span>1 · Order and tell us about your idea</span><span></span></div>
+            <div class="mod"><span>2 · We confirm scope and timeline within 2 business days</span><span></span></div>
+            <div class="mod"><span>3 · Design approval, then build in weekly milestones</span><span></span></div>
+            <div class="mod"><span>4 · Store submission, handover and 30-day support</span><span></span></div>
+          </div>
+        </div>
+        <aside class="buy">
+          <div class="field" style="margin-bottom:10px"><label>Choose a package</label></div>
+          <div class="opt"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">Discovery &amp; prototype</div><div class="opt__d">Spec + clickable prototype · ~2 weeks</div></div><span class="opt__p">$1,900</span></div>
+          <div class="opt opt--on"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">MVP app</div><div class="opt__d">iOS + Android, core features · 6–8 weeks</div></div><span class="opt__p">$7,500</span></div>
+          <div class="opt"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">Full product</div><div class="opt__d">Complete app + back-end · 12–16 weeks</div></div><span class="opt__p">$18,000</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0"><span class="tag">Total</span><span class="price" style="font-size:28px">$7,500</span></div>
+          <span class="btn btn--block">Add to cart</span>
+          <div class="assure"><div>Scope confirmed by email before work starts</div><div>Full refund if we can’t take the project on</div></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 CART ============ -->
+<section class="frame" id="cart">
+  <div class="frame__label"><b>6 · Cart</b><span>/cart</span></div>
+  <p class="frame__notes">The page reads the cart from the browser and takes all prices from the catalogue data included in the page. Items no longer in the catalogue are removed from the cart. Digital items show “1 copy” in place of a quantity stepper. No tax or shipping line is shown until a payment processor is connected.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/cart</span></div>
+    <div class="wrap" style="padding-block: 48px 56px;">
+      <div class="meta">Your Cart</div>
+      <h1 class="s" style="font-size:46px;margin:14px 0 30px">2 items</h1>
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:44px;align-items:start">
+        <div style="border-top:1px solid var(--rule)">
+          <div class="line">
+            <div class="cover t-blue"><div class="cover__icon"><svg class="i" style="width:14px;height:14px"><use href="#i-book"/></svg></div></div>
+            <div><div class="card__title" style="font-size:17px">Deep Learning with Python</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:4px">E-book · PDF + EPUB · <a class="remove">Remove</a></div></div>
+            <span class="qty--fixed">1 copy</span>
+            <span class="price">$44.99</span>
+          </div>
+          <div class="line">
+            <div class="cover t-green"><div class="cover__icon"><svg class="i" style="width:14px;height:14px"><use href="#i-user"/></svg></div></div>
+            <div><div class="card__title" style="font-size:17px">One-on-One Online Training</div><div style="font-size:12.5px;color:var(--text-dim);margin-top:4px">5 sessions × 60 min · <a class="remove">Remove</a></div></div>
+            <span class="qty"><span>−</span><span>1</span><span>+</span></span>
+            <span class="price">$349.00</span>
+          </div>
+          <div style="margin-top:20px"><a class="link" style="font-size:13.5px">← Continue browsing</a></div>
+        </div>
+        <div class="sum">
+          <div class="sum__row"><span>Subtotal</span><span>$393.99</span></div>
+          <div class="sum__row"><span>Taxes</span><span>Calculated at payment</span></div>
+          <div class="sum__row sum__row--total"><span>Total</span><span>$393.99 USD</span></div>
+          <div style="height:16px"></div>
+          <span class="btn btn--block">Proceed to checkout →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 CHECKOUT ============ -->
+<section class="frame" id="checkout">
+  <div class="frame__label"><b>7 · Checkout</b><span>/checkout · POST /api/orders</span></div>
+  <p class="frame__notes">The amber notice appears only while payments are off (<code>enquiry</code> mode). In <code>live</code> mode the button reads “Verify email &amp; continue to payment”. The server recalculates every price; if one changed since the buyer opened the page, they see the new total and confirm it again. Typing the email twice confirms the delivery address, since every digital product is sent there. The cancellation-waiver checkbox only appears when the cart contains a digital item. UK consumer law requires this consent before digital content is delivered within the 14-day cancellation period, and it is also the kind of consent record that helps in a chargeback dispute.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/checkout</span></div>
+    <div class="wrap" style="padding-block: 48px 56px;">
+      <div class="meta">Checkout</div>
+      <h1 class="s" style="font-size:46px;margin:14px 0 24px">Your details</h1>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:44px;align-items:start">
+        <div>
+          <div class="notice" style="margin-bottom:28px"><b>Online payment opens soon.</b> <span class="anno">enquiry mode only</span> For now, your order is saved as a request. We’ll email you within 2 business days to confirm it and arrange payment. Nothing is charged today.</div>
+          <div class="field"><label>Full name</label><div class="input">Ada Lovelace</div></div>
+          <div class="row2">
+            <div class="field"><label>Email: products are delivered here</label><div class="input">you@example.com</div></div>
+            <div class="field"><label>Confirm email</label><div class="input">you@example.com</div></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Country</label><div class="input" style="font-style:normal;color:var(--text)">United States ▾</div></div>
+            <div class="field"><label>Company (optional)</label><div class="input">—</div></div>
+          </div>
+          <div class="field"><label>Project notes (services only, optional)</label><div class="input" style="height:80px">Brief, links, preferred dates …</div></div>
+          <div class="check"><span class="box"></span><span>I have read and agree to the <span class="link">Sales Terms</span> and <span class="link">Privacy Policy</span>.</span></div>
+          <div class="check"><span class="box"></span><span>I request immediate delivery of the digital content in my order and acknowledge that I lose my 14-day right to cancel once delivery begins. <span class="anno">only if cart has digital items</span></span></div>
+          <div style="margin-top:22px"><span class="btn">Verify email &amp; continue to payment →</span> <span class="anno">enquiry: “Place order request →”</span></div>
+        </div>
+        <div class="sum">
+          <div class="tag" style="margin-bottom:12px">Order summary</div>
+          <div class="sum__row"><span>Deep Learning with Python</span><span>$44.99</span></div>
+          <div class="sum__row"><span>One-on-One Training · 5 sessions × 1</span><span>$349.00</span></div>
+          <div class="sum__row sum__row--total"><span>Total</span><span>$393.99</span></div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:14px;line-height:1.6">Digital items: emailed as PDF/EPUB after payment.<br/>Services: scope confirmed within 2 business days.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 SENT ============ -->
+<section class="frame" id="sent">
+  <div class="frame__label"><b>8 · Check your email</b><span>/checkout (replaced state after POST /api/orders → 201)</span></div>
+  <p class="frame__notes">The order is now saved with status <code>pending_verification</code>, and the cart is still kept. Clicking the link in the email confirms the address and, in live mode, takes the buyer straight to payment. If the link isn’t used within 24 hours, the order expires. Resending the email is rate-limited.</p>
+  <div class="screen">
+    <div class="browserbar"><i></i><i></i><i></i><span class="url">nexttechnologygate.com/checkout</span></div>
+    <div class="wrap" style="padding-block: 48px 56px; max-width: 760px;">
+      <div class="success">
+        <div class="meta" style="color:rgb(var(--green))">One more step</div>
+        <h2 class="s" style="font-size:32px;margin:12px 0">Check your inbox</h2>
+        <p class="lede" style="font-size:15px">We sent a confirmation link to <b>you@example.com</b>. Open it to verify your email and continue to secure payment. The link expires in 24 hours.</p>
+        <div style="display:flex;gap:28px;margin-top:18px;font-size:13px;color:var(--text-dim)"><span>Order reference <span style="font-family:var(--mono);color:var(--text)">NTG-20261222-7F3K</span></span><span>Total <span style="color:var(--text)">$393.99</span></span></div>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:16px;border-top:1px solid var(--rule);padding-top:14px">Nothing arrived? Check spam, or <span class="link">resend the link</span>. Wrong address? <span class="link">Edit your details</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8b EMAILS ============ -->
+<section class="frame" id="emails">
+  <div class="frame__label"><b>8b · Transactional emails (Postmark)</b><span>verification · delivery · service confirmation</span></div>
+  <p class="frame__notes">The emails are plain and readable without images, styled to match the site. Postmark reports each delivery back to us, and that confirmation is saved with the order. Download links are unique to each order, expire after 7 days and allow up to 5 downloads, all configurable.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+    <div class="screen" style="padding:0">
+      <div class="browserbar" style="font-size:11.5px;color:var(--text-dim)">Confirm your email: order NTG-20261222-7F3K</div>
+      <div style="padding:24px">
+        <div class="serif" style="font-size:15px;margin-bottom:18px">Next Technology Gate <em style="color:var(--text-dim);font-size:12px">Ltd</em></div>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6">Hi Ada, please confirm this is your email address so we can deliver your order.</p>
+        <div style="margin:20px 0"><span class="btn" style="padding:11px 18px;font-size:13px">Confirm &amp; continue →</span></div>
+        <p style="font-size:12px;color:var(--text-dim);line-height:1.6">Expires in 24 hours. If you didn’t place this order, ignore this email and nothing will happen.</p>
+      </div>
+    </div>
+    <div class="screen" style="padding:0">
+      <div class="browserbar" style="font-size:11.5px;color:var(--text-dim)">Your files: order NTG-20261222-7F3K</div>
+      <div style="padding:24px">
+        <div class="serif" style="font-size:15px;margin-bottom:18px">Next Technology Gate <em style="color:var(--text-dim);font-size:12px">Ltd</em></div>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6">Payment received, thank you. Your downloads:</p>
+        <div style="margin:16px 0;border-top:1px solid var(--rule)">
+          <div class="mod"><span>Deep Learning with Python (PDF)</span><span class="link">Download</span></div>
+          <div class="mod"><span>Deep Learning with Python (EPUB)</span><span class="link">Download</span></div>
+        </div>
+        <p style="font-size:12px;color:var(--text-dim);line-height:1.6">Links are personal to you: valid 7 days, 5 downloads each. Receipt: $44.99 · Card ending 4242 · 22 Dec 2026.</p>
+      </div>
+    </div>
+    <div class="screen" style="padding:0">
+      <div class="browserbar" style="font-size:11.5px;color:var(--text-dim)">We’ve got your order: One-on-One Online Training</div>
+      <div style="padding:24px">
+        <div class="serif" style="font-size:15px;margin-bottom:18px">Next Technology Gate <em style="color:var(--text-dim);font-size:12px">Ltd</em></div>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6">Payment received for <b>One-on-One Online Training, 5 sessions</b>.</p>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6;margin-top:10px">Next: within <b>2 business days</b> we’ll email you to agree your goals and book your first session. Reply to this email with times that suit you.</p>
+        <p style="font-size:12px;color:var(--text-dim);line-height:1.6;margin-top:14px">If we can’t schedule your sessions, you get a full refund.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8c PAID ============ -->
+<section class="frame" id="paid">
+  <div class="frame__label"><b>8c · Payment, return page &amp; download states</b><span>Stripe hosted Checkout → /checkout/complete · /api/downloads/:token</span></div>
+  <p class="frame__notes">Payment happens on Stripe’s own hosted page, with 3-D Secure forced. The return page shows the same text to everyone and never decides whether an order is paid: Stripe’s webhook notification to our server does, even when it arrives after the buyer is back on our site. An expired or used-up download link shows a page with a self-service resend option.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+    <div class="screen">
+      <div class="browserbar"><i></i><i></i><i></i><span class="url">checkout.stripe.com/…</span></div>
+      <div style="padding:28px;background:#f6f6f4;color:#222;min-height:260px">
+        <div style="font-size:13px;color:#666">Next Technology Gate</div>
+        <div style="font-size:26px;font-weight:600;margin:6px 0 18px">$393.99</div>
+        <div style="border:1px solid #ddd;border-radius:6px;padding:10px;font-size:13px;color:#888;background:#fff">Card number · MM/YY · CVC</div>
+        <div style="margin-top:14px;background:#222;color:#fff;border-radius:6px;padding:10px;text-align:center;font-size:13px">Pay</div>
+        <div style="font-size:11px;color:#888;margin-top:12px">→ bank 3-D Secure challenge</div>
+      </div>
+    </div>
+    <div class="screen">
+      <div class="browserbar"><i></i><i></i><i></i><span class="url">…/checkout/complete</span></div>
+      <div style="padding:28px;min-height:260px">
+        <div class="meta" style="color:rgb(var(--green))">Payment received</div>
+        <h2 class="s" style="font-size:28px;margin:12px 0">Thank you.</h2>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6">Your receipt and any digital files are on their way to your inbox, usually within a minute. For services, we’ll be in touch within 2 business days.</p>
+        <div style="margin-top:18px"><span class="btn btn--ghost" style="padding:10px 16px;font-size:13px">Back to products</span></div>
+      </div>
+    </div>
+    <div class="screen">
+      <div class="browserbar"><i></i><i></i><i></i><span class="url">…/api/downloads/…</span></div>
+      <div style="padding:28px;min-height:260px">
+        <div class="meta" style="color:rgb(var(--amber))">Link expired</div>
+        <h2 class="s" style="font-size:28px;margin:12px 0">This download link has expired.</h2>
+        <p style="font-size:14px;color:var(--text-mute);line-height:1.6">Links last 7 days and allow 5 downloads. We can send a fresh one to the email on the order.</p>
+        <div style="margin-top:18px"><span class="btn" style="padding:10px 16px;font-size:13px">Email me a new link</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 MOBILE ============ -->
+<section class="frame" id="mobile">
+  <div class="frame__label"><b>9 · Mobile</b><span>390 px</span></div>
+  <p class="frame__notes">On mobile the buy box moves below the title, and a bar with the price and an “Add” button stays pinned to the bottom of the screen. The catalogue grid becomes a single column.</p>
+  <div class="phones">
+    <div class="phone">
+      <div class="nav"><div class="nav__brand">Next Technology Gate</div><a class="cartbtn"><svg class="i"><use href="#i-cart"/></svg><b>2</b></a></div>
+      <div class="wrap" style="padding-block: 24px;">
+        <div class="meta">Products &amp; Services</div>
+        <h1 class="s" style="font-size:34px;margin:12px 0 16px">Everything we offer, <i style="font-weight:400">priced up front.</i></h1>
+        <div style="display:flex;gap:8px;overflow:hidden;margin-bottom:22px"><span class="chip chip--on">All</span><span class="chip">Courses</span><span class="chip">Prompt Packs</span><span class="chip">Training</span></div>
+        <div class="card">
+          <div class="cover t-blue"><div class="cover__icon"><svg class="i"><use href="#i-book"/></svg></div><span class="cover__kind">E-book</span><div class="cover__label">Machine Learning Foundations</div></div>
+          <div class="card__title">Machine Learning Foundations: Python &amp; R in Practice</div>
+          <div class="card__foot"><span class="price">$49.99</span><span class="add">Add to cart +</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone" style="display:flex;flex-direction:column">
+      <div class="nav"><div class="nav__brand">Next Technology Gate</div><a class="cartbtn"><svg class="i"><use href="#i-cart"/></svg><b>2</b></a></div>
+      <div class="wrap" style="padding-block: 20px; flex:1">
+        <div class="crumbs">Products / Training</div>
+        <h1 class="s" style="font-size:32px;margin:12px 0">One-on-One Online Training</h1>
+        <p class="lede" style="font-size:15px">Private 60-minute video sessions with a practitioner.</p>
+        <div style="margin-top:18px">
+          <div class="opt"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">1 session</div></div><span class="opt__p">$79</span></div>
+          <div class="opt opt--on"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">5 sessions</div></div><span class="opt__p">$349</span></div>
+          <div class="opt"><span class="opt__r"></span><div style="flex:1"><div class="opt__l">10 sessions</div></div><span class="opt__p">$649</span></div>
+        </div>
+      </div>
+      <div class="stickybar"><span class="price">$349</span><span class="btn" style="padding:10px 18px">Add to cart</span></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
