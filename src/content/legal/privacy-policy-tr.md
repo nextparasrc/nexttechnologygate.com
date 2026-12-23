@@ -2,6 +2,10 @@
   TASLAK — yayından önce hukuki inceleme gerekir (Birleşik Krallık; KVKK;
   ABD şirketi kurulduğunda ABD). Önceki uygulamaya özel politikanın
   yerini alır. İngilizce sürümle (privacy-policy-en.md) aynı tutulmalıdır.
+
+  Şirket numarası ve kayıtlı adres, yeni kayıtlı adres netleşene kadar
+  yayımlanmıyor (src/data/company.ts). Netleşince "Biz kimiz" ve iletişim
+  bölümüne geri eklenecek.
 -->
 
 # Gizlilik Politikası
@@ -10,7 +14,7 @@
 
 ## Biz kimiz
 
-`nexttechnologygate.com` web sitesi ve sitede satılan ürün ve hizmetler, İngiltere ve Galler’de 17069158 numarasıyla kayıtlı, kayıtlı adresi 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık olan NEXT TECHNOLOGY GATE LTD ("biz") tarafından sunulur.
+`nexttechnologygate.com` web sitesi ve sitede satılan ürün ve hizmetler, NEXT TECHNOLOGY GATE LTD ("biz") tarafından sunulur.
 
 Burada açıklanan kişisel verilerin veri sorumlusu biziz. Gizlilikle ilgili sorularınız için `privacy@nexttechnologygate.com` adresine yazabilirsiniz.
 
@@ -85,4 +89,3 @@ Bu politikayı güncelleyebiliriz. Güncel sürüm, yürürlük tarihiyle birlik
 ## İletişim
 
 - **E-posta:** `privacy@nexttechnologygate.com`
-- **Posta:** NEXT TECHNOLOGY GATE LTD, 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık.

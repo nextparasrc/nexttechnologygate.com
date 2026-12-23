@@ -36,8 +36,8 @@ The `dist/` folder is a complete static site — deploy anywhere.
 | `/` | `src/pages/index.astro` → `src/components/HomeView.astro` | Home: offer, featured products, categories, how we work (copy in `src/i18n/home.ts`) |
 | `/about` | `src/pages/about.astro` | About — story + founder + values |
 | ~~`/nextlife`~~ | `src/pages/_nextlife.astro` | NextLife AI, **unpublished** (the `_` prefix stops Astro building it; nginx redirects `/nextlife` home). Rename back to restore. |
-| `/company` | `src/pages/company.astro` | Statutory info + Companies House link |
-| `/contact` | `src/pages/contact.astro` | Email + address + data-request route |
+| ~~`/company`~~ | `src/pages/_company.astro` | Statutory info, **unpublished** until the new registered address is confirmed (nginx redirects `/company` to `/about`). The company number and address shown site-wide come from `src/data/company.ts`; its header lists the steps to publish them again. |
+| `/contact` | `src/pages/contact.astro` | Email + data-request route (+ postal address once set in `src/data/company.ts`) |
 | `/privacy` | `src/pages/privacy.astro` | Privacy Policy (EN) |
 | `/tr/privacy` | `src/pages/tr/privacy.astro` | Gizlilik Politikası (TR) |
 | `/terms` | `src/pages/terms.astro` | Terms of Use (EN) |

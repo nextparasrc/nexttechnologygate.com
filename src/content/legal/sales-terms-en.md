@@ -5,6 +5,10 @@
   The numbers in this document (14 days, 7 days, 5 downloads, 2 business
   days, 24 hours, USD) must match src/data/commerce.ts. The test
   tests/content/sales-terms.test.ts fails the build if they drift apart.
+
+  Company number and registered office are withheld until the new
+  registered address is confirmed (src/data/company.ts). Add them back to
+  "Who we are" then: a geographical address is required before sales open.
 -->
 
 # Sales Terms
@@ -13,7 +17,7 @@
 
 ## Who we are
 
-These terms apply to purchases from **NEXT TECHNOLOGY GATE LTD** ("we", "us"), a company registered in England and Wales under number 17069158, registered office 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, United Kingdom. You can reach us at **contact@nexttechnologygate.com**.
+These terms apply to purchases from **NEXT TECHNOLOGY GATE LTD** ("we", "us"). You can reach us at **contact@nexttechnologygate.com**.
 
 ## What these terms cover
 

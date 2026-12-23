@@ -3,6 +3,8 @@
 // for repeated bits of UI so we don't have to touch five pages to
 // change one button label.
 
+import { STATUTORY_DETAILS_PUBLISHED } from '../data/company.ts';
+
 export const LOCALES = ['en', 'tr'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -36,9 +38,12 @@ export function localisedPath(pathname: string, locale: Locale): string {
  * language toggle sends the user to the homepage in that locale
  * instead of a 404. Update as new TR pages ship.
  */
+// /company is unpublished while the statutory details are withheld.
+const COMPANY_PATHS = STATUTORY_DETAILS_PUBLISHED ? ['/company'] : [];
+
 const TRANSLATED_PATHS: Record<Locale, Set<string>> = {
-  en: new Set(['/', '/about', '/company', '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
-  tr: new Set(['/', '/about', '/company', '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  en: new Set(['/', '/about', ...COMPANY_PATHS, '/contact', '/privacy', '/terms', '/cookies', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
+  tr: new Set(['/', '/about', ...COMPANY_PATHS, '/contact', '/privacy', '/terms', '/products', '/cart', '/checkout', '/checkout/confirm', '/checkout/complete', '/download', '/sales-terms']),
 };
 
 /**
@@ -85,7 +90,6 @@ interface Strings {
   };
   footer: {
     tagline: string;
-    registered: string;
     site: string;
     product: string;
     legal: string;
@@ -103,7 +107,8 @@ interface Strings {
   common: {
     comingIosAndroid: string;
     ukTechCompany: string;
-    registeredEnglandWales: string;
+    registeredIn: string;
+    companyNo: string;
     verifyCompaniesHouse: string;
     backToHome: string;
   };
@@ -124,7 +129,6 @@ export const STRINGS: Record<Locale, Strings> = {
     },
     footer: {
       tagline: 'Mobile applications and AI-powered digital products.',
-      registered: 'Registered in England and Wales · Company No. 17069158',
       site: 'Site',
       product: 'Product',
       legal: 'Legal',
@@ -142,8 +146,8 @@ export const STRINGS: Record<Locale, Strings> = {
     common: {
       comingIosAndroid: 'Coming to iOS and Android',
       ukTechCompany: 'A UK Technology Company',
-      registeredEnglandWales:
-        'Registered in England and Wales — Company No. 17069158',
+      registeredIn: 'Registered in England and Wales',
+      companyNo: 'Company No.',
       verifyCompaniesHouse: 'Verify on Companies House',
       backToHome: '← Back',
     },
@@ -162,8 +166,6 @@ export const STRINGS: Record<Locale, Strings> = {
     },
     footer: {
       tagline: 'Mobil uygulamalar ve AI destekli dijital ürünler.',
-      registered:
-        'İngiltere ve Galler’de kayıtlı · Şirket No. 17069158',
       site: 'Site',
       product: 'Ürün',
       legal: 'Yasal',
@@ -181,8 +183,8 @@ export const STRINGS: Record<Locale, Strings> = {
     common: {
       comingIosAndroid: 'iOS ve Android’de yakında',
       ukTechCompany: 'Birleşik Krallık teknoloji şirketi',
-      registeredEnglandWales:
-        'İngiltere ve Galler’de kayıtlı — Şirket No. 17069158',
+      registeredIn: 'İngiltere ve Galler’de kayıtlı',
+      companyNo: 'Şirket No.',
       verifyCompaniesHouse: 'Companies House’de doğrulayın',
       backToHome: '← Geri',
     },

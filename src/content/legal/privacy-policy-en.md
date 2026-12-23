@@ -7,6 +7,10 @@
   (src/server/orders), processors (Hetzner, Postmark, Stripe), log and
   backup retention (deploy/). Review point for counsel: retention of
   order requests that were never confirmed.
+
+  Company number and registered office are withheld until the new
+  registered address is confirmed (src/data/company.ts). Add them back to
+  "Who we are" and the contact section then.
 -->
 
 # Privacy Policy
@@ -15,7 +19,7 @@
 
 ## Who we are
 
-This website, `nexttechnologygate.com`, and the products and services sold on it are provided by NEXT TECHNOLOGY GATE LTD ("we"), a company registered in England and Wales (No. 17069158), registered office 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, United Kingdom.
+This website, `nexttechnologygate.com`, and the products and services sold on it are provided by NEXT TECHNOLOGY GATE LTD ("we").
 
 We are the data controller for the personal data described here. For privacy questions, email `privacy@nexttechnologygate.com`.
 
@@ -90,4 +94,3 @@ We may update this policy. The current version is always at `nexttechnologygate.
 ## Contact
 
 - **Email:** `privacy@nexttechnologygate.com`
-- **Post:** NEXT TECHNOLOGY GATE LTD, 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, United Kingdom.

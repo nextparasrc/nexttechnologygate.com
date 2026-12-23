@@ -6,8 +6,9 @@ import ProductCard from './shop/ProductCard.astro';
 import HomeProducts from './shop/HomeProducts.astro';
 import { COMMERCE } from '../data/commerce';
 import { HOME_STRINGS } from '../i18n/home';
-import { STRINGS, localisedPath, type Locale } from '../i18n';
+import { localisedPath, type Locale } from '../i18n';
 import { featuredProducts } from '../lib/catalog';
+import { registrationLine } from '../lib/company';
 
 export interface Props {
   locale: Locale;
@@ -16,8 +17,9 @@ export interface Props {
 const { locale } = Astro.props;
 const s = HOME_STRINGS[locale];
 const featured = featuredProducts();
+const registration = registrationLine(locale);
 const trust = [
-  STRINGS[locale].common.registeredEnglandWales,
+  ...(registration ? [registration] : []),
   ...s.trust,
   ...(COMMERCE.checkoutMode === 'live' ? [s.trustPayments] : []),
 ];

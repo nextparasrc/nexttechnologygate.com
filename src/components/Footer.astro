@@ -1,6 +1,8 @@
 ---
 import { STRINGS, DEFAULT_LOCALE, localisedPath, type Locale } from '../i18n';
 import { SHOP_STRINGS } from '../i18n/shop';
+import { COMPANY, STATUTORY_DETAILS_PUBLISHED } from '../data/company';
+import { addressLines, registrationLine } from '../lib/company';
 
 export interface Props {
   locale?: Locale;
@@ -9,10 +11,11 @@ export interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props;
 const s = STRINGS[locale];
 const other: Locale = locale === 'en' ? 'tr' : 'en';
-const otherStrings = STRINGS[other];
 const shopStrings = SHOP_STRINGS[locale];
 
 const year = 2026;
+const registration = registrationLine(locale);
+const office = COMPANY.registeredOffice;
 
 const links = {
   about: localisedPath('/about', locale),
@@ -32,39 +35,41 @@ const links = {
   <div class="container foot__inner">
     <div class="foot__col foot__col--brand">
       <div class="foot__brand serif">Next Technology Gate <span class="dim">Ltd</span></div>
-      <div class="foot__reg">{s.footer.registered}</div>
-      <div class="foot__addr">
-        4th Floor, Silverstream House<br />
-        45 Fitzroy Street, London W1T 6EB<br />
-        United Kingdom
-      </div>
+      {registration && <div class="foot__reg">{registration}</div>}
+      {office && (
+        <div class="foot__addr">
+          {addressLines(office).map((line) => <div>{line}</div>)}
+        </div>
+      )}
     </div>
 
     <div class="foot__col">
       <div class="foot__label">{s.footer.site}</div>
       <a href={links.about}>{s.footer.aboutLink}</a>
       <a href={links.products}>{shopStrings.nav.productsLink}</a>
-      <a href={links.company}>{s.footer.companyLink}</a>
+      {STATUTORY_DETAILS_PUBLISHED && <a href={links.company}>{s.footer.companyLink}</a>}
       <a href={links.contact}>{s.footer.contactLink}</a>
     </div>
 
     <div class="foot__col">
       <div class="foot__label">{s.footer.legal}</div>
       <a href={links.privacy}>{s.footer.privacyLink}</a>
-      <a href={links.otherPrivacy} class="dim">{otherStrings.footer.langLabel}</a>
+      <a href={links.otherPrivacy} class="dim">{s.footer.langLabel}</a>
       <a href={links.terms}>{s.footer.termsLink}</a>
-      <a href={links.otherTerms} class="dim">{otherStrings.footer.langLabel}</a>
+      <a href={links.otherTerms} class="dim">{s.footer.langLabel}</a>
       <a href={links.salesTerms}>{shopStrings.footer.salesTerms}</a>
       <a href={links.cookies}>{s.footer.cookiesLink}</a>
     </div>
 
     <div class="foot__col">
-      <div class="foot__label">{s.footer.records}</div>
-      <a
-        href="https://find-and-update.company-information.service.gov.uk/company/17069158"
-        rel="noopener noreferrer"
-        target="_blank"
-      >{s.footer.companiesHouseLink}</a>
+      <div class="foot__label">{COMPANY.registration ? s.footer.records : s.footer.contactLink}</div>
+      {COMPANY.registration && (
+        <a
+          href={COMPANY.registration.registryUrl}
+          rel="noopener noreferrer"
+          target="_blank"
+        >{s.footer.companiesHouseLink}</a>
+      )}
       <a href="mailto:contact@nexttechnologygate.com">
         contact@nexttechnologygate.com
       </a>

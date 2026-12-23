@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { SHOP_STRINGS } from '../i18n/shop';
 import { text, visibleCategories } from '../lib/catalog';
+import { STATUTORY_DETAILS_PUBLISHED } from '../data/company';
 import {
   STRINGS,
   DEFAULT_LOCALE,
@@ -23,7 +24,9 @@ const otherLocaleHref = alternateHref(Astro.url.pathname, otherLocale);
 
 const items = [
   { href: localisedPath('/about', locale), label: s.nav.about, key: 'about' },
-  { href: localisedPath('/company', locale), label: s.nav.company, key: 'company' },
+  ...(STATUTORY_DETAILS_PUBLISHED
+    ? [{ href: localisedPath('/company', locale), label: s.nav.company, key: 'company' }]
+    : []),
   { href: localisedPath('/contact', locale), label: s.nav.contact, key: 'contact' },
 ] as const;
 

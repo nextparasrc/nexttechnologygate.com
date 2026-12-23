@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { CATALOG_INDEX_ID } from '../lib/client-catalog';
 import { buildCatalogIndex } from '../lib/shop-payload';
+import { COMPANY } from '../data/company';
 import {
   STRINGS,
   DEFAULT_LOCALE,
@@ -82,6 +83,7 @@ const alternates = [
 // Knowledge Panel + rich results whenever anyone searches for the
 // company name. Keep it lean and accurate; anything overstated here
 // will hurt more than it helps.
+const { registration, registeredOffice: office } = COMPANY;
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -90,29 +92,23 @@ const organizationSchema = {
   url: 'https://nexttechnologygate.com',
   logo: 'https://nexttechnologygate.com/favicon.svg',
   description: finalDescription,
-  foundingLocation: {
-    '@type': 'Place',
+  ...(office && {
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'London',
-      addressCountry: 'GB',
+      streetAddress: office.lines.join(', '),
+      addressLocality: office.locality,
+      postalCode: office.postalCode,
+      addressCountry: office.countryCode,
     },
-  },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '4th Floor, Silverstream House, 45 Fitzroy Street',
-    addressLocality: 'London',
-    postalCode: 'W1T 6EB',
-    addressCountry: 'GB',
-  },
-  identifier: {
-    '@type': 'PropertyValue',
-    propertyID: 'Companies House Company Number',
-    value: '17069158',
-  },
-  sameAs: [
-    'https://find-and-update.company-information.service.gov.uk/company/17069158',
-  ],
+  }),
+  ...(registration && {
+    identifier: {
+      '@type': 'PropertyValue',
+      propertyID: 'Companies House Company Number',
+      value: registration.number,
+    },
+    sameAs: [registration.registryUrl],
+  }),
 };
 
 const structuredData = [organizationSchema, ...jsonLd];

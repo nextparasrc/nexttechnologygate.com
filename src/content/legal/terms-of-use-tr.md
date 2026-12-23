@@ -2,6 +2,10 @@
   TASLAK — yayından önce hukuki inceleme gerekir. Önceki uygulamaya özel
   koşulların yerini alır. Satın almalar Satış Koşulları’na
   (sales-terms-tr.md) tabidir.
+
+  Şirket numarası ve kayıtlı adres, yeni kayıtlı adres netleşene kadar
+  yayımlanmıyor (src/data/company.ts). Netleşince "Bu koşullar hakkında" ve iletişim
+  bölümüne geri eklenecek.
 -->
 
 # Kullanım Koşulları
@@ -10,7 +14,7 @@
 
 ## Bu koşullar hakkında
 
-Bu koşullar, İngiltere ve Galler’de 17069158 numarasıyla kayıtlı NEXT TECHNOLOGY GATE LTD ("biz") tarafından işletilen `nexttechnologygate.com` web sitesinin kullanımını düzenler. Siteyi kullanarak bu koşulları kabul etmiş olursunuz.
+Bu koşullar, NEXT TECHNOLOGY GATE LTD ("biz") tarafından işletilen `nexttechnologygate.com` web sitesinin kullanımını düzenler. Siteyi kullanarak bu koşulları kabul etmiş olursunuz.
 
 Bir ürün veya hizmet satın almak, bu koşullara ek olarak uygulanan [Satış Koşulları](/tr/sales-terms)’mıza tabidir.
 
@@ -54,4 +58,3 @@ Bu koşulları güncelleyebiliriz. Bu sayfada yayımlanan sürüm, yürürlük t
 ## İletişim
 
 - **E-posta:** `contact@nexttechnologygate.com`
-- **Posta:** NEXT TECHNOLOGY GATE LTD, 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık.

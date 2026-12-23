@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMPANY } from '../../data/company';
 ---
 
 <BaseLayout
   title="Hakkımızda · Next Technology Gate"
-  description="Next Technology Gate, Birleşik Krallık’ta kayıtlı bir teknoloji şirketidir. Hakkımızda, yaklaşımımız ve bize nasıl ulaşabileceğiniz."
+  description="Next Technology Gate bir teknoloji şirketidir. Hakkımızda, yaklaşımımız ve bize nasıl ulaşabileceğiniz."
   active="about"
   locale="tr"
 >
@@ -78,17 +79,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
               </div>
             </div>
           </div>
-          <div class="split__cta">
-            <a
-              href="https://find-and-update.company-information.service.gov.uk/company/17069158"
-              rel="noopener noreferrer"
-              target="_blank"
-              class="action"
-            >
-              Companies House’da doğrula
-              <span class="action__arrow">↗</span>
-            </a>
-          </div>
+          {COMPANY.registration && (
+            <div class="split__cta">
+              <a
+                href={COMPANY.registration.registryUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+                class="action"
+              >
+                Companies House’da doğrula
+                <span class="action__arrow">↗</span>
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </div>

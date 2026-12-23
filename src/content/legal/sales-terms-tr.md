@@ -5,6 +5,10 @@
   Bu belgedeki sayılar (14 gün, 7 gün, 5 indirme, 2 iş günü, 24 saat, USD)
   src/data/commerce.ts ile aynı olmalıdır. tests/content/sales-terms.test.ts
   testi, ikisi uyuşmazsa derlemeyi başarısız kılar.
+
+  Şirket numarası ve kayıtlı adres, yeni kayıtlı adres netleşene kadar
+  yayımlanmıyor (src/data/company.ts). Netleşince "Biz kimiz" bölümüne geri
+  eklenecek: satışlar açılmadan önce coğrafi adres zorunludur.
 -->
 
 # Satış Koşulları
@@ -13,7 +17,7 @@
 
 ## Biz kimiz
 
-Bu koşullar, İngiltere ve Galler’de 17069158 numarasıyla kayıtlı, kayıtlı adresi 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, Birleşik Krallık olan **NEXT TECHNOLOGY GATE LTD** ("biz") üzerinden yapılan satın almalar için geçerlidir. Bize **contact@nexttechnologygate.com** adresinden ulaşabilirsiniz.
+Bu koşullar, **NEXT TECHNOLOGY GATE LTD** ("biz") üzerinden yapılan satın almalar için geçerlidir. Bize **contact@nexttechnologygate.com** adresinden ulaşabilirsiniz.
 
 ## Kapsam
 

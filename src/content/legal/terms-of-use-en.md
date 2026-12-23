@@ -2,6 +2,10 @@
   DRAFT — requires legal review before publication. Replaces the previous
   app-specific terms. Purchases are governed by the Sales Terms
   (sales-terms-en.md).
+
+  Company number and registered office are withheld until the new
+  registered address is confirmed (src/data/company.ts). Add them back to
+  "About these terms" and the contact section then.
 -->
 
 # Terms of Use
@@ -10,7 +14,7 @@
 
 ## About these terms
 
-These terms govern your use of the website `nexttechnologygate.com`, operated by NEXT TECHNOLOGY GATE LTD ("we"), a company registered in England and Wales (No. 17069158). By using the site you agree to them.
+These terms govern your use of the website `nexttechnologygate.com`, operated by NEXT TECHNOLOGY GATE LTD ("we"). By using the site you agree to them.
 
 Buying a product or service is covered by our [Sales Terms](/sales-terms), which apply in addition to these terms.
 
@@ -54,4 +58,3 @@ We may update these terms. The version published on this page applies from its e
 ## Contact
 
 - **Email:** `contact@nexttechnologygate.com`
-- **Post:** NEXT TECHNOLOGY GATE LTD, 4th Floor, Silverstream House, 45 Fitzroy Street, London W1T 6EB, United Kingdom.

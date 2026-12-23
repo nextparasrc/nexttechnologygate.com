@@ -1,5 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COMPANY } from '../../data/company';
+import { addressLines } from '../../lib/company';
+
+const office = COMPANY.registeredOffice;
 ---
 
 <BaseLayout
@@ -141,15 +145,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 </div>
               </div>
             </div>
-            <div class="record__row">
-              <div class="record__label">Posta</div>
-              <div class="record__value">
-                Next Technology Gate Ltd<br />
-                4th Floor, Silverstream House<br />
-                45 Fitzroy Street<br />
-                London W1T 6EB, United Kingdom
+            {office && (
+              <div class="record__row">
+                <div class="record__label">Posta</div>
+                <div class="record__value">
+                  Next Technology Gate Ltd
+                  {addressLines(office).map((line) => <div>{line}</div>)}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
